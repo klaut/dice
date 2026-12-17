@@ -25,6 +25,8 @@ function setUpPlayer(root) {
   const get = css => root.querySelector(css);
   const audio = get('audio'), play = get('.play'), select = get('select');
   const slider = get('input'), wave = get('.wave'), clock = get('.clock');
+  const parts = typeof makePartsView === 'function' && typeof diceParts !== 'undefined'
+    ? makePartsView(root, audio, diceParts) : null;
   const credits = {
     'rain-session': 'Filtered bass, electric piano and a bell.',
     'seven-session': 'Kick, snare and hi-hats. The kick and snare repeat every seven steps.',
@@ -42,6 +44,7 @@ function setUpPlayer(root) {
     return Math.floor(seconds/60) + ':' + String(Math.floor(seconds % 60)).padStart(2,'0');
   }
   function paint(current) {
+    parts?.show(current);
     const ratio = Math.min(1,current / duration);
     clock.textContent = time(current) + ' / ' + time(duration);
     slider.value = Math.round(ratio * 1000);
@@ -78,6 +81,7 @@ function setUpPlayer(root) {
       img.src = 'site/' + key.replace(/-session$/, '') + '.png';
       get('.error').textContent = '';
     }
+    parts?.load(key, title);
     button();
     paint(0);
     if (resume) start();

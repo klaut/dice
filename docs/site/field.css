@@ -216,3 +216,71 @@ footer .dots i {width:7px;height:7px}
  .pack .strip {padding-top:20px;padding-bottom:20px}
  .steps .screen {max-width:375px}
 }
+
+/* Live Dice parts, with the original T1 screen one tap away. */
+.viewer {width:100%;max-width:480px;min-width:0;container-type:inline-size}
+.viewer [hidden] {display:none}
+.monitor .paper:has(.view-head:not([hidden])) {padding-block:32px 37px}
+.view-head,.views,.meter {display:flex;align-items:center}
+.view-head {justify-content:space-between;gap:8px;margin-bottom:13px}
+.views {gap:2px;background:#dedfd9;border:1px solid #d4d5cd;border-radius:30px;padding:3px}
+.views button {padding:6px 16px;line-height:1.3;font-size:15px;border-radius:24px;font-weight:500}
+.views button[aria-pressed=true] {color:var(--ink);background:#fff;box-shadow:0 1px 3px #15191422}
+.views button:hover {color:var(--blue)}
+.meter {font:14px/1.1 var(--mono);letter-spacing:-.02em}
+.tempo {color:#535951;border-left:1px solid #bdbfb6;margin-left:12px;padding-left:12px}
+.settings .bar-count {display:none}
+.settings .tempo {border:0;padding:0;margin:0}
+.parts,.view-head:not([hidden]) ~ .display {
+  width:100%;min-width:0;min-height:184px;aspect-ratio:2.46;object-fit:contain;
+}
+.parts {
+  display:grid;grid-template-columns:76px minmax(0,1fr) 38px;align-items:stretch;gap:11px;
+  padding:12px 14px 12px 16px;
+  color:#fff;background:#101518;box-shadow:0 5px 9px -5px #23231f48,0 0 0 2px #d4d4cb;
+  border-radius:14px;font-variant-numeric:tabular-nums;
+}
+.labels,.patterns,.readings {display:grid;grid-template-rows:repeat(3,1fr)}
+.labels>div {display:flex;flex-direction:column;justify-content:center;line-height:1.2;gap:2px}
+.labels b {color:var(--lane);font-size:16px;font-weight:600}
+.labels span {color:#c4cbcf;font-size:13px}
+.parts :is(.patterns,.labels,.readings)>:nth-child(1) {--lane:#6fc6ff}
+.parts :is(.patterns,.labels,.readings)>:nth-child(2) {--lane:#f3bd61}
+.parts :is(.patterns,.labels,.readings)>:nth-child(3) {--lane:#ff7956}
+.labels .lit span {color:#fff}
+.readings>span {display:grid;align-items:center;justify-items:center;color:#858e92;font:15px/1 var(--mono)}
+.readings>span.lit {color:var(--lane);font-weight:bold}
+.kit .readings span:after {content:"";width:10px;height:10px;border:1px solid #637278;border-radius:50%}
+.kit .readings .lit:after {background:var(--lane);border-color:var(--lane);box-shadow:0 0 10px var(--lane)}
+.roll {min-width:0;position:relative}
+.patterns {height:100%;background:
+ linear-gradient(90deg,transparent calc(50% - 1px),#586064 calc(50% - 1px),#586064 50%,transparent 50%),
+ linear-gradient(90deg,#30393d 1px,transparent 1px) 0 0/12.5% 100%,
+ linear-gradient(90deg,#1c2428 1px,transparent 1px) 0 0/6.25% 100%,#161d21}
+.patterns>div {position:relative;overflow:hidden}
+.patterns>div+div {border-top:1px solid #323a3e}
+.patterns>div>span {display:block;color:var(--lane);position:absolute;height:100%;opacity:calc(.58 + .4 * var(--strength))}
+.patterns>div>span>span {position:absolute;background:currentColor;border-radius:2px;
+  height:7px;transform:translateY(-50%);min-width:1px;border-right:1px solid #161d21}
+.kit .patterns>div>span {bottom:12%;background:currentColor;width:3.2%;border-radius:2px 2px 0 0}
+.patterns>div>span.lit {color:#fff;opacity:1;filter:drop-shadow(0 0 4px var(--lane))}
+.playhead {position:absolute;inset:0 auto 0 0;height:100%;width:2px;transform:translateX(-50%);background:#fff}
+.playhead:before {content:"";position:absolute;top:-2px;left:-4px;border:5px solid transparent;border-top:7px solid white}
+@container (max-width:400px) {
+ .views button {padding:6px 12px;font-size:14px}
+ .parts,.view-head:not([hidden]) ~ .display {min-height:175px}
+ .parts {grid-template-columns:58px minmax(0,1fr) 30px;gap:7px;padding:10px}
+ .labels b {font-size:14px}
+ .labels span {font-size:12px}
+ .readings>span,.meter {font-size:13px}
+ .patterns>div>span>span {height:6px}
+ .tempo {display:none}
+ .settings .tempo {display:inline}
+}
+@media(max-width:750px){
+ .monitor .paper:has(.view-head:not([hidden])) {padding-block:26px 28px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .playhead {display:none}
+ .patterns>div>span.lit {filter:none}
+}
