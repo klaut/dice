@@ -25,6 +25,12 @@ function setUpPlayer(root) {
   const get = css => root.querySelector(css);
   const audio = get('audio'), play = get('.play'), select = get('select');
   const slider = get('input'), wave = get('.wave'), clock = get('.clock');
+  const credits = {
+    'rain-session': 'Filtered bass, electric piano and a bell.',
+    'seven-session': 'Kick, snare and hi-hats. The kick and snare repeat every seven steps.',
+    'five-session': 'Plucked string, mallet and two-operator FM.',
+    'tide-session': 'Filtered bass, an FM pad and Swarm.'
+  };
   const bars = [];
   let title, duration, pendingSeek = 0;
   for (let i = 0; i < 96; i++) {
@@ -60,6 +66,7 @@ function setUpPlayer(root) {
     const key = select ? select.value : audio.getAttribute('src').split('/').pop().slice(0,-4);
     title = select ? select.selectedOptions[0].textContent : get('.meta span').textContent;
     const [seconds, data] = levels[key];
+    document.querySelector('.hint').textContent = 'Twine24 · ' + credits[key];
     duration = seconds;
     pendingSeek = 0;
     bars.forEach((bar,i) => {bar.style.height = data[i] + '%'});
@@ -68,7 +75,7 @@ function setUpPlayer(root) {
       audio.src = 'site/' + key + '.mp3';
       const img = get('.display');
       img.alt = (document.body.classList.contains('dice') ? 'Rhythm settings for ' : 'T1 controls for ') + title;
-      img.src = 'site/' + key + '.png';
+      img.src = 'site/' + key.replace(/-session$/, '') + '.png';
       get('.error').textContent = '';
     }
     button();
