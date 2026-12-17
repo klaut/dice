@@ -6,6 +6,11 @@ const sdk=resolve(process.env.OPEN_FIELD||'vendor/open-field');
 const C=await import(pathToFileURL(resolve(sdk,'builder/catalog.mjs')));
 const base=JSON.parse(read(resolve(sdk,'catalog/packs/base.json')));
 const entry=JSON.parse(read('docs/dice.json'));
+// The installer can accept longer lines than the catalog review permits.
+for(const {items} of JSON.parse(read('changes.json')).changes){
+  assert(items.length>=1 && items.length<=8);
+  for(const item of items) assert(item.trim() && [...item].length<=160,item);
+}
 const data=read('dice.pack');
 const facts=C.checkFollowed(entry,data,base.offers_level);
 assert.equal(facts.version,19);
