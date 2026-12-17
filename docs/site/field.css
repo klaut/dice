@@ -229,9 +229,8 @@ footer .dots i {width:7px;height:7px}
 .views button:hover {color:var(--blue)}
 .meter {font:14px/1.1 var(--mono);letter-spacing:-.02em}
 .tempo {color:#535951;border-left:1px solid #bdbfb6;margin-left:12px;padding-left:12px}
-.settings .bar-count {display:none}
-.settings .tempo {border:0;padding:0;margin:0}
-.parts,.view-head:not([hidden]) ~ .display {
+.settings .bar-count,.settings .tempo,.view-head:not(.settings) .instrument {display:none}
+.parts,.view-head:not([hidden]) ~ #controls .display {
   width:100%;min-width:0;min-height:184px;aspect-ratio:2.46;object-fit:contain;
 }
 .parts {
@@ -268,14 +267,14 @@ footer .dots i {width:7px;height:7px}
 .playhead:before {content:"";position:absolute;top:-2px;left:-4px;border:5px solid transparent;border-top:7px solid white}
 @container (max-width:400px) {
  .views button {padding:6px 12px;font-size:14px}
- .parts,.view-head:not([hidden]) ~ .display {min-height:175px}
+ .parts,.view-head:not([hidden]) ~ #controls .display {min-height:175px}
  .parts {grid-template-columns:58px minmax(0,1fr) 30px;gap:7px;padding:10px}
  .labels b {font-size:14px}
  .labels span {font-size:12px}
  .readings>span,.meter {font-size:13px}
  .patterns>div>span>span {height:6px}
  .tempo {display:none}
- .settings .tempo {display:inline}
+
 }
 @media(max-width:750px){
  .monitor .paper:has(.view-head:not([hidden])) {padding-block:26px 28px}
@@ -283,4 +282,65 @@ footer .dots i {width:7px;height:7px}
 @media(prefers-reduced-motion:reduce) {
  .playhead {display:none}
  .patterns>div>span.lit {filter:none}
+}
+
+/* Each row has a wide mute target and a separate Solo button. */
+.parts.mixable {grid-template-columns:67px minmax(0,1fr) 33px 48px;grid-template-rows:1fr;gap:9px}
+.mixable > * {grid-row:1}
+.mixable .labels {grid-column:1}
+.mixable .roll {grid-column:2}
+.mixable .readings {grid-column:3}
+.mix-buttons {grid-column:1/-1;display:grid;grid-template-rows:repeat(3,1fr);z-index:1}
+.mix-buttons>div {display:grid;grid-template-columns:1fr 48px}
+.mix-buttons button {border-radius:6px;display:grid;place-items:center}
+.mix-buttons button:focus-visible {outline-color:white;outline-offset:-1px}
+.mix-buttons span {border:1px solid #566065;color:#dee4e6;border-radius:20px;font-size:13px;line-height:1.4;padding:4px 0;width:100%;font-weight:500}
+.mix-buttons button[aria-pressed=true] span {background:#eff3f3;color:#101518;border-color:transparent;font-weight:600}
+@media(hover:hover) {
+  .mix-buttons button:first-child:hover {background:#ffffff0d}
+  .mix-buttons button:last-child:hover span {border-color:#fff}
+}
+.silent {opacity:.28}
+.labels .silent {opacity:1}
+.labels .silent b {color:#9fa6a9;text-decoration:line-through}
+.labels .silent span {color:#9fa6a9}
+.patterns .silent .lit {filter:none;color:var(--lane)}
+.mix-help {display:flex;justify-content:center;align-items:center;gap:6px;min-height:32px;margin-top:9px;color:#454e50;font-size:14px;text-align:center}
+.mix-help button {color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:5px 8px}
+.monitor .paper:has(.mix-help:not([hidden]),#controls:not([hidden]) .t-keys:not([hidden])) {padding-bottom:13px}
+.play.loading span {width:18px;height:18px;border:2px solid #ffffff66;border-top-color:white;border-radius:100%;animation:loading 1s linear infinite}
+@keyframes loading {to {transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce) {.play.loading span {animation:none}}
+@container (max-width:400px) {
+  .parts.mixable {grid-template-columns:56px minmax(0,1fr) 28px 44px;gap:5px}
+  .mix-buttons>div {grid-template-columns:1fr 44px}
+  .mix-buttons span {font-size:12px;width:40px}
+  .mix-help {font-size:13px}
+  .mix-help button {padding:3px 8px;min-width:78px}
+}
+@container (max-width:290px) {
+  .mix-help {line-height:1.2;min-height:38px}
+  .mixable .readings {display:none}
+  .parts.mixable {grid-template-columns:55px minmax(0,1fr) 44px}
+}
+
+
+/* T1–T4 sit directly under the tabs on the Field screen. */
+.t-keys {display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:9px;padding:0 8px}
+.t-keys button {min-height:32px;font:500 14px/1 var(--mono);background:#fdfdfb;border:1px solid #c9ccc7;box-shadow:0 2px 0 #c9ccc7;border-radius:7px}
+.t-keys button:hover {border-color:#737976}
+.t-keys button[aria-pressed=true] {background:var(--ink);color:white;border-color:var(--ink);box-shadow:0 2px 0 #969e9b}
+@container (max-width:400px) {
+ .views button {padding-inline:10px}
+ .t-keys {padding:0 4px}
+ #controls .display {padding:4px}
+}
+@container (max-width:290px) {
+ .views button {padding-inline:7px;font-size:13px}
+ .meter {font-size:12px}
+ .t-keys button {min-height:38px}
+}
+@media(pointer:coarse) {
+ .mix-help,.t-keys button,.mix-help button {min-height:44px}
+ .views button {min-height:40px}
 }

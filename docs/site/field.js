@@ -25,8 +25,10 @@ function setUpPlayer(root) {
   const get = css => root.querySelector(css);
   const audio = get('audio'), play = get('.play'), select = get('select');
   const slider = get('input'), wave = get('.wave'), clock = get('.clock');
+  const mixer = typeof createMixer === 'function' ? createMixer(finish) : null;
+  let player = mixer || audio;
   const parts = typeof makePartsView === 'function' && typeof diceParts !== 'undefined'
-    ? makePartsView(root, audio, diceParts) : null;
+    ? makePartsView(root, diceParts, mixer) : null;
   const credits = {
     'rain-session': 'Filtered bass, electric piano and a bell.',
     'seven-session': 'Kick, snare and hi-hats. The kick and snare repeat every seven steps.',
@@ -43,8 +45,11 @@ function setUpPlayer(root) {
   function time(seconds) {
     return Math.floor(seconds/60) + ':' + String(Math.floor(seconds % 60)).padStart(2,'0');
   }
-  function paint(current) {
+  let frame = 0, lastPaint = -1;
+  function paint(current, force = true) {
     parts?.show(current);
+    if (!force && Math.abs(current - lastPaint) < .075) return;
+    lastPaint = current;
     const ratio = Math.min(1,current / duration);
     clock.textContent = time(current) + ' / ' + time(duration);
     slider.value = Math.round(ratio * 1000);
@@ -52,20 +57,57 @@ function setUpPlayer(root) {
     bars.forEach((bar,i) => bar.classList.toggle('lit', i < bars.length * ratio));
   }
   function button() {
-    play.setAttribute('aria-label', (audio.paused ? 'Play ' : 'Pause ') + title);
-    play.classList.toggle('playing', !audio.paused);
+    play.classList.remove('loading');
+    play.setAttribute('aria-label', (player.paused ? 'Play ' : 'Pause ') + title);
+    play.classList.toggle('playing', !player.paused);
   }
   function fail() {
     get('.error').textContent = 'The example couldn’t play. Try again or download the offline guide.';
     button();
   }
-  function start() {
-    for (const other of document.querySelectorAll('audio')) if (other !== audio) other.pause();
-    get('.error').textContent = '';
-    audio.play().catch(e => {if (e.name !== 'AbortError') fail()});
+  function follow() {
+    cancelAnimationFrame(frame);
+    if (player.paused || document.hidden) return;
+    paint(player.currentTime, false);
+    frame = requestAnimationFrame(follow);
   }
+  function finish() {
+    cancelAnimationFrame(frame);
+    button();
+    paint(0);
+  }
+  function pause() {
+    player.pause();
+    cancelAnimationFrame(frame);
+    button();
+    paint(player.currentTime);
+  }
+  async function start() {
+    get('.error').textContent = '';
+    const source = player;
+    const ready = source.play();
+    button();
+    if (source === mixer) play.classList.add('loading');
+    try {
+      await ready;
+      if (player !== source) return;
+      button();
+      follow();
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      if (source === audio) return fail();
+      // Keep the original stereo recording playable with no Web Audio,
+      // or if the browser fails to get or decode any of the parts.
+      player = audio;
+      parts?.disableMix();
+      seek(source.currentTime);
+      await start();
+      get('.error').textContent ||= 'Only the full mix is available. Reload to try the separate parts again.';
+    }
+  }
+  document.addEventListener('visibilitychange', follow);
   function load(change) {
-    const resume = !audio.paused;
+    const resume = !player.paused;
     const key = select ? select.value : audio.getAttribute('src').split('/').pop().slice(0,-4);
     title = select ? select.selectedOptions[0].textContent : get('.meta span').textContent;
     const [seconds, data] = levels[key];
@@ -74,32 +116,35 @@ function setUpPlayer(root) {
     pendingSeek = 0;
     bars.forEach((bar,i) => {bar.style.height = data[i] + '%'});
     if (change) {
-      audio.pause();
+      player.pause();
       audio.src = 'site/' + key + '.mp3';
       const img = get('.display');
-      img.alt = (document.body.classList.contains('dice') ? 'Rhythm settings for ' : 'T1 controls for ') + title;
-      img.src = 'site/' + key.replace(/-session$/, '') + '.png';
+      if (!parts) {
+        img.alt = 'Rhythm settings for ' + title;
+        img.src = 'site/controls/' + key.replace(/-session$/, '') + '-t1.png';
+      }
       get('.error').textContent = '';
     }
+    if (player === mixer) mixer.load(key, duration);
     parts?.load(key, title);
     button();
     paint(0);
     if (resume) start();
   }
-  play.onclick = () => audio.paused ? start() : audio.pause();
-  audio.onplay = audio.onpause = button;
-  audio.ontimeupdate = () => paint(audio.currentTime);
-  audio.onended = () => {button();paint(0)};
-  audio.onerror = fail;
+  play.onclick = () => player.paused ? start() : pause();
+  audio.onplay = () => {if (player === audio) {button(); follow()}};
+  audio.onpause = () => {if (player === audio) button()};
+  audio.onended = finish;
+  audio.onerror = () => {if (player === audio) fail()};
   audio.onloadedmetadata = () => {
     if (pendingSeek) {audio.currentTime = pendingSeek;pendingSeek = 0}
   };
-  slider.oninput = () => {
-    const t = Number(slider.value) / 1000 * duration;
-    if (audio.readyState) audio.currentTime = t;
+  function seek(t) {
+    if (player === mixer || audio.readyState) player.currentTime = t;
     else {pendingSeek = t;audio.preload = 'metadata'}
     paint(t);
-  };
+  }
+  slider.oninput = () => seek(Number(slider.value) / 1000 * duration);
   if (select) {
     // Match the screen and audio on browsers that restore form selections.
     select.value = audio.getAttribute('src').split('/').pop().slice(0,-4);

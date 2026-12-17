@@ -10,11 +10,12 @@
 <meta property="og:url" content="https://klaut.github.io/dice/">
 <link rel="canonical" href="https://klaut.github.io/dice/">
 <link rel="icon" href="site/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site/field.css?v=parts">
+<link rel="stylesheet" href="site/field.css?v=mix">
 <script src="site/levels.js?v=performances" defer></script>
 <script src="site/parts-data.js" defer></script>
-<script src="site/parts.js" defer></script>
-<script src="site/field.js?v=parts" defer></script>
+<script src="site/parts.js?v=mix" defer></script>
+<script src="site/mixer.js" defer></script>
+<script src="site/field.js?v=mix" defer></script>
 </head>
 <body class="dice">
 <a class="skip" href="#main">Skip to content</a>
@@ -28,10 +29,10 @@
  <div class="viewer">
    <div class="view-head" hidden>
      <div class="views" role="group" aria-label="Player display">
-       <button aria-controls="parts" aria-pressed="true">Parts</button>
-       <button aria-controls="rhythm" aria-pressed="false">Rhythm</button>
+       <button aria-controls="parts" aria-pressed="true">Piano roll</button>
+       <button aria-controls="controls" aria-pressed="false">Controls</button>
      </div>
-     <div class="meter"><span class="bar-count"></span><span class="tempo"></span></div>
+     <div class="meter"><span class="bar-count"></span><span class="tempo"></span><span class="instrument"></span></div>
    </div>
    <div id="parts" class="parts" hidden>
      <div class="labels"></div>
@@ -40,8 +41,17 @@
        <div class="playhead"></div>
      </div>
      <div class="readings" aria-hidden="true"></div>
+     <div class="mix-buttons" hidden></div>
    </div>
-   <img id="rhythm" class="screen display" src="site/rain.png" alt="Rhythm settings for After the rain" width="480" height="170">
+   <div id="controls">
+     <img class="screen display" src="site/controls/rain-t1.png" alt="After the rain, Synth T1. Tresillo, rate 1/8, bias 50, jitter 0." width="480" height="170">
+     <div class="t-keys" role="group" aria-label="Choose a Dice screen" hidden>
+       <button>T1</button><button>T2</button><button>T3</button><button>T4</button>
+     </div>
+   </div>
+   <div class="mix-help" hidden>
+     <span role="status"></span><button hidden>Reset mix</button>
+   </div>
  </div>
  </div><div class="strip">
  <audio controls preload="none" aria-label="Audio example" src="site/rain-session.mp3"></audio>
