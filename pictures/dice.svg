@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="360" viewBox="0 0 450 360">
+<title>Dice — three parts, one pulse</title>
+<g fill="none" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="#206ba1" d="M33 156H58V123H90V146H126 M324 128H350V97H379V136H405"/>
+  <path stroke="#b37a26" d="M50 207H81V184H110V210H126 M324 191H341V161H365V196H409"/>
+  <path stroke="#e44a29" d="M145 112 215 74Q225 68 235 74L305 112Q313 116 305 121L234 160Q225 165 216 160L145 121Q137 116 145 112Z"/>
+  <path stroke="#206ba1" d="M141 117V201Q141 210 150 215L216 251Q225 256 225 246V164"/>
+  <path stroke="#b37a26" d="M309 117V201Q309 210 300 215L234 251Q225 256 225 246V164"/>
+</g>
+<ellipse cx="225" cy="116" rx="14" ry="8.5" fill="#e44a29"/>
+<g fill="#206ba1" transform="matrix(1 .54 0 1 141 117)">
+  <ellipse cx="23" cy="28" rx="8.5" ry="10"/><ellipse cx="61" cy="65" rx="8.5" ry="10"/>
+</g>
+<g fill="#b37a26" transform="matrix(1 -.54 0 1 225 163)">
+  <ellipse cx="21" cy="68" rx="8" ry="9"/><ellipse cx="42" cy="46" rx="8" ry="9"/><ellipse cx="63" cy="24" rx="8" ry="9"/>
+</g>
+<circle cx="168" cy="288" r="8" fill="#206ba1"/><circle cx="206" cy="288" r="8" fill="#b37a26"/>
+<circle cx="244" cy="288" r="8" fill="#808b8b"/><circle cx="282" cy="288" r="8" fill="#e44a29"/>
+</svg>

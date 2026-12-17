@@ -1,0 +1,22 @@
+Dice v19 beta    /    OP-1 Field    /    Open Field
+
+1. Back up your work. With Open Field installed on OS 1.7.3, connect by USB.
+   Open https://lap0573.github.io/open-field/ and click connect.
+   In Packs, choose Add your own and select dice.pack. Check the changes,
+   choose Send to your OP-1 and follow the prompts. Wait for verification.
+
+2. Select Synth or Drum and pick a sound. Press Shift + Sequencer.
+   Turn blue to dice, then press Sequencer. Hold a key to play.
+   With the key down, press T2 and click grey to keep playing.
+   Release the key. Click grey on T2 again to stop.
+
+3. Open Dice-Quick-Start.html in a browser and choose Synth or Drum.
+   Keep the files in this folder together so the links work.
+
+Dice.pdf               Illustrated manual with a clickable contents page
+Dice-Guide.html        Full manual with audio
+Dice-Marbles-Map.html  Marbles controls and their equivalents on the Field
+Dice-Patches.html      Four pieces with separate controls for each part
+TESTING.md             What to try and what to report
+
+Source and feedback    https://github.com/klaut/dice

@@ -1,0 +1,13 @@
+{
+  "changes": [
+    {
+      "version": 19,
+      "date": "2026-12-16",
+      "items": [
+        "First public beta. Play three parts on a synth or assign three keys on one drum kit.",
+        "In Synth, open Input with Shift + T3 and release Shift. Choose Random. Click ochre for Shared Steps to keep all three parts in one scale in Mirror and Tilt. Click again for the original Marbles setting.",
+        "Save up to eight patterns in Synth and eight in Drum. Hold Shift, turn ochre to choose a pattern and click ochre to load it."
+      ]
+    }
+  ]
+}

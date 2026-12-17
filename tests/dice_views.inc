@@ -1,0 +1,453 @@
+// The base can return either retained frame or a new blank canvas. Alternate
+// them in the same order as the Field. Compare the result of *every* step
+// with a separate full render of exactly the same state, including popups.
+static void viewTests() {
+    static unsigned short images[2][480 * 256];
+    unsigned n = 0, unchanged = 0;
+    auto frame = [&](bool shift = false) {
+        unsigned side = n & 1;
+        bool held = n >= 2 && n % 37 != 0;
+        if (held)
+            std::memcpy(canvas, images[side], sizeof canvas);
+        else
+            std::memset(canvas, 0, sizeof canvas);
+        Op1fFrameHeld fh{{sizeof(fh), n, n * 16, 7, 0, shift, 0, &CARD, 0, canvas}, held, side};
+        draw(&fh.frame);
+        unsigned painted, refused;
+        op1f_paint_take(0, &painted, &refused);
+        assert(!refused);
+        if (!painted)
+            ++unchanged;
+        assert(held || painted);
+        std::memcpy(images[side], canvas, sizeof canvas);
+        std::memset(canvas, 0, sizeof canvas);
+        fh.held = 0;
+        paintPage(&fh.frame); // no second tick, timeout or storage operation
+        op1f_paint_take(0, &painted, &refused);
+        assert(painted && !refused);
+        if (std::memcmp(images[side], canvas, sizeof canvas)) {
+            for (int x = 0; x < 480; ++x)
+                for (int y = 0; y < 256; ++y) {
+                    int j = (479 - x) * 256 + y;
+                    if (images[side][j] != canvas[j]) {
+                        fprintf(stderr, "Stale picture frame=%u view=%d x=%d y=%d\n", n,
+                                int(pageId), x, y);
+                        std::abort();
+                    }
+                }
+        }
+        for (int x = 0; x < 480; ++x)
+            for (int y = 170; y < 224; ++y)
+                assert(!canvas[x * 256 + y]);
+        ++n;
+    };
+    // Incoming words never change. Compare the rounded movement against
+    // the two original integer operations through both clipping endpoints.
+    for (int a = -600000; a <= 600000; ++a) {
+        int before = unsigned(a * 31) % 101, actual = before, expected = before;
+        moveKnob(expected, 0, 100, a / 6000);
+        int d = sendTo(actual, 0, 100, a);
+        assert(actual == expected && actual == before + d);
+        // Full signed FX range, including half steps and the positive rail.
+        int fx = 0, amount = a / 6000;
+        int step = (ab(amount) * 65535 + 100) / 200;
+        assert(sendTo(fx, -32768, 32767, a) == limit(amount < 0 ? -step : step, -32768, 32767));
+        assert(fx == limit(amount < 0 ? -step : step, -32768, 32767));
+    }
+    // Standalone manual shots render into a fresh canvas. Keep them
+    // independent of both simulated LCD buffers and the host clock.
+    auto shot = [](const char *name) {
+        auto prior = pictures[0];
+        unsigned time = frameMs;
+        page(name);
+        pictures[0] = prior;
+        frameMs = time;
+    };
+    state.live = 0;
+    state.room = 1;
+    page();
+    tab(1, true);
+    for (int b = 0; b <= beatCount; ++b) {
+        frame();
+        frame();
+        button(54);
+    }
+    rawTurn(1, -100);
+    for (int i = 0; i < rangeCount; ++i) {
+        if (i)
+            rawTurn(1, 1);
+        frame();
+        frame();
+        tab(1);
+        frame();
+        frame();
+        tab(1, true);
+    }
+    recallLegacy();
+    assert(!linked && !latch);
+    key(7, true);
+    play(385);
+    for (int n = 0; n < 5; ++n)
+        frame();
+    tab(4, true);
+    const auto patch = song().p;
+    // Solo Main, Pulse and Answer without changing the routes. Move between
+    // parts, restore all and verify silence on key release with a stopped clock.
+    for (int i = 0; i < 3; ++i) {
+        turn(0, i - part);
+        push(1);
+        assert(preview);
+        int a[] = {starts[0], starts[2], starts[3]};
+        for (int k = 0; k < 4; ++k) {
+            play(96);
+            frame();
+        }
+        if (i == 1)
+            shot("solo-pulse");
+        for (int j = 0; j < 3; ++j) {
+            assert(starts[j ? j + 1 : 0] == a[j] + (j == i ? 4 : 0));
+            assert(bool(voices[j].left) == (i == j));
+        }
+        push(1);
+        assert(!preview);
+        play(96);
+        frame();
+        assert(voices[0].left && voices[1].left && voices[2].left);
+    }
+    assert(!std::memcmp(&song().p, &patch, sizeof patch));
+    push(1);
+    tab(4);
+    assert(!preview);
+    push(0);
+    frame();
+    assert(pageId == SendPage && !hasLink());
+    push(0);
+    frame();
+    assert(linkQuestion == 0 && !linked);
+    tab(4);
+    frame();
+    assert(!linked && linkQuestion < 0);
+    // Follow the listening card, including key-up between solo and link.
+    key(7, false);
+    quiet();
+    push(0);
+    frame();
+    push(1);
+    frame();
+    assert(preview == 1);
+    key(7, true);
+    play(384);
+    key(7, false);
+    quiet();
+    push(0);
+    frame();
+    assert(preview == 1 && linkQuestion == 0 && !linked);
+    shot("solo-link");
+    push(0);
+    frame();
+    assert(linked == 1 && hasLink() && preview == 1);
+    key(7, true);
+    Op1fWaveBlock b{};
+    b.bytes = sizeof(b);
+    b.engine_count = 8;
+    b.engine_high[2] = 100;
+    b.on = 1;
+    auto &p = song().p;
+    turn(0, 1);
+    turn(2, 15);
+    assert(p.modSource == 1 && p.depth == 50);
+    int mainStarts = starts[0], bassStarts = starts[2], answerStarts = starts[3];
+    for (int k = 0; k < 8; ++k) {
+        play(96);
+        b.engine_values[2] = 50;
+        dice_wave(&b);
+        frame();
+        assert(sendValue(p, capabilities) == b.engine_values[2] - 50);
+        if (last[0] == 67) {
+            assert(b.engine_values[2] == 65);
+            shot("solo-send");
+            b.engine_values[2] = 99;
+            dice_wave(&b);
+            frame();
+            assert(sendValue(p, capabilities) == 1 && b.engine_values[2] == 100);
+            turn(2, -100);
+            b.engine_values[2] = 50;
+            dice_wave(&b);
+            frame();
+            assert(sendValue(p, capabilities) == -15 && b.engine_values[2] == 35);
+            shot("solo-reverse");
+            turn(2, 100);
+        }
+    }
+    assert(starts[0] == mainStarts + 8 && starts[2] == bassStarts && starts[3] == answerStarts);
+    push(2);
+    frame();
+    assert(!p.depth && !sendValue(p, capabilities));
+    push(1);
+    play(96);
+    frame();
+    assert(!preview && starts[2] == bassStarts + 1 && starts[3] == answerStarts + 1);
+    push(0);
+    frame();
+    assert(!linked);
+    turn(1, 1);
+    assert(pickerKnob == 1);
+    shot("picker-target");
+    frame();
+    int selected = p.mod;
+    for (int i = 0; i < 60; ++i)
+        frame();
+    assert(pickerKnob < 0 && selected == p.mod);
+    tab(1);
+    turn(3, -1);
+    shot("picker-mode");
+    frame();
+    push(3);
+    frame();
+    assert(preview == 1 && pickerKnob < 0);
+    tab(2);
+    frame();
+    assert(!preview);
+    for (int v = 1; v <= 8; ++v) {
+        tab((v - 1) % 4 + 1, v > 4);
+        for (int i = 0; i < 96; ++i) {
+            if (i == 54)
+                turn(1, 1);
+            if (i == 66)
+                turn(2, -1);
+            if (i == 80)
+                turn(3, -1);
+            play(3);
+            frame(i % 34 < 3);
+        }
+    }
+    key(7, false);
+    quiet();
+    tab(2, true);
+    push(2);
+    frame();
+    assert(pageId == MemoryPage && !job);
+    frame();
+    turn(1, Store - command);
+    available = checkedSlots = 255;
+    push(3);
+    frame();
+    assert(confirm);
+    shot("replace");
+    push(3);
+    frame();
+    assert(savedPattern() && !job && !confirm);
+    unsigned idle = unchanged;
+    for (int i = 0; i < 300; ++i) {
+        frame(i == 100 || i == 101);
+        assert(savedPattern() == ((i + 1) * 16 < 3000));
+    }
+    assert(pageId == MemoryPage && !confirm && !job && unchanged - idle > 275);
+    rawTurn(0, slot ? -1 : 1);
+    frame();
+    assert(!savedPattern());
+    tab(2);
+    frame();
+    assert(!confirm && !job);
+    tab(3);
+    push(3);
+    frame();
+    assert(editing());
+    tap(4);
+    frame();
+    push(2);
+    frame();
+    for (int i = 0; i < 66; ++i) {
+        turn(0, 1, true);
+        frame(true);
+    }
+    tab(2);
+    frame();
+    frame();
+    visible(0, OP1F_SHOWN_UP | OP1F_SHOWN_OFF);
+    frame();
+    frame();
+    visible(0, OP1F_SHOWN_UP);
+    frame();
+    frame();
+    // Walk every picker, including end stops, from a fresh page.
+    for (int control : {17, 21, 25, 26, 29, 44, 45, 47}) {
+        int v = control / 4, k = control & 3;
+        screen(v);
+        p.freeRate = 0;
+        turn(k, -100);
+        frame();
+        Choices ch = choices(p, v, k);
+        assert(ch.count && pickerKnob == k);
+        for (int j = 1; j < ch.count; ++j) {
+            turn(k, 1);
+            frame();
+        }
+        assert(choices(p, v, k).index == ch.count - 1);
+        for (int j = 0; j < 56; ++j)
+            frame();
+        assert(pickerKnob < 0);
+    }
+    // Exercise the partial meter erase in alternating buffers. Change
+    // digits, sign, extremes and the presence of the stock effect.
+    tab(4);
+    push(0);
+    turn(1, FxGrey - p.mod);
+    turn(2, 100 - p.depth);
+    turn(0, -p.modSource);
+    linked = 1;
+    key(7, true);
+    play(1, true);
+    frame();
+    frame();
+    b.engine_count = 0;
+    for (int i = 0; i < 96; ++i) {
+        b.on = i % 13 != 0;
+        b.effect_count = i % 19 == 0 ? 0 : 4;
+        b.effect_low[2] = i % 4 ? -999 : -32768;
+        b.effect_high[2] = i % 4 ? 999 : 32767;
+        b.effect_values[2] = 0;
+        song().eg.volt[3].value = (i % 5 - 2) * 3000;
+        dice_wave(&b);
+        frame();
+    }
+    key(7, false);
+    quiet();
+    // Each retained canvas must pick up the hold cue exactly at the
+    // threshold even though no further knob event has arrived.
+    tab(1);
+    rawTurn(3, 1 - baseMode(p.model));
+    frame();
+    assert(panelEvent(64, OP1F_DOWN));
+    for (int k = 0; k < 132; ++k)
+        frame();
+    assert(holdReady());
+    assert(panelEvent(64, OP1F_UP));
+    assert(panelEvent(57, OP1F_DOWN));
+    assert(panelEvent(57, OP1F_UP));
+    assert(p.model == 4);
+    frame();
+    frame();
+    // Cycle the other modes on both canvases. Include changes faster than
+    // one frame, Gate edits, activations across a fresh canvas and Shift.
+    button(57);
+    frame();
+    for (int m = 0; m < 3; ++m) {
+        rawTurn(3, m - p.model);
+        frame();
+        frame();
+        assert(panelEvent(64, OP1F_DOWN));
+        for (int j = 0; j < 129; ++j) {
+            if (j == 30 || j == 70)
+                key(10, j == 30);
+            frame();
+        }
+        if (m == 0) {
+            rawTurn(1, 1);
+            frame();
+        } else if (m == 1)
+            frame(true);
+        assert(panelEvent(64, OP1F_UP));
+        assert(p.model == (m == 2 ? 5 : m));
+        frame();
+        frame();
+    }
+    tab(2);
+    rawTurn(0, -99);
+    rawTurn(3, -99);
+    frame();
+    frame();
+    assert(panelEvent(61, OP1F_DOWN));
+    for (int j = 0; j < 152; ++j) {
+        if (j == 20)
+            assert(panelEvent(64, OP1F_DOWN));
+        if (j == 50 || j == 100) {
+            key(7, j == 50);
+            play(1);
+        }
+        frame();
+    }
+    assert(panelEvent(64, OP1F_UP));
+    frame();
+    assert(panelEvent(61, OP1F_UP));
+    frame();
+    frame();
+    assert(p.follow[0] == Locked && p.follow[1] == Locked);
+    button(57);
+    button(54);
+    frame();
+    frame();
+    button(54);
+    button(57);
+    frame();
+    frame();
+    assert(p.follow[0] == Fresh && p.follow[1] == Fresh);
+    // Switch hosts with two pending retained canvases. Walk all four
+    // X actions, assignments, locks, Send targets and alternate pages.
+    run_event(0,0);
+    visible(1,1);
+    state.live=12;
+    run_event(1,1);
+    frame(); frame();
+    for (int view=0;view<8;++view) {
+        tab(view%4+1,view>=4);
+        frame(); frame(); frame(true); frame(true); frame(); frame();
+        if(view==RoutePage) {
+            for (int m=0;m<4;++m) {
+                rawTurn(1,m-song().p.out[part].expression());
+                frame(); frame();
+                button(56); frame(); frame();
+                for (int h=0; h<2 && assignPad; ++h) {
+                    Op1fKey k{32,OP1F_DOWN,1,23-h,unsigned(76-h),98,0,0};
+                    assert(key_event(&k)); frame();
+                    k.what=OP1F_UP; assert(key_event(&k)); frame();
+                }
+                button(55); frame(); frame(); button(55);
+                rawTurn(3,-100);frame();frame();rawTurn(3,80);
+                button(54); frame(); frame();
+            }
+        }
+    }
+    button(57);
+    assert(pageId == SendPage);
+    rawTurn(1,-100);
+    for(int i=0; i<14; ++i) {
+        if (i) rawTurn(1,1);
+        frame();frame();
+        for(int j=0;j<55;++j)frame();
+    }
+    tab(2);button(56);frame();frame();
+    tab(4,true);
+    for(int j=0;j<224;++j) {
+        Op1fTick t{32,1,0,0,12000,5208,0,0};
+        for(int n=0;n<3;++n)tick(&t);
+        frame();
+    }
+    run_event(1,0); quiet();
+    visible(0,1); state.live=0; run_event(0,1);
+    frame();frame();
+    // Turn Load on both retained canvases, including from Memory with
+    // Shift released before the next frame. Verify every resulting pixel.
+    for (int kit : {0,1}) {
+        state.live=kit?8:0; visible(kit,1); run_event(kit,1);
+        tab(2); button(56);
+        for (int page : {LoopPage, MemoryPage, RoutePage, SendPage}) {
+            screen(page);
+            frame(); frame();
+            rawTurn(1,-100,true); frame(true); frame(true);
+            for (int j=0;j<14;++j) {
+                rawTurn(1,j<7?1:-1,true);
+                frame(true);
+                if(j%3==1) frame(true);
+            }
+            frame(); frame();
+            rawTurn(1,4,true); frame(); frame();
+            rawTurn(1,-4,true); frame(true); frame();
+        }
+        run_event(kit,0); quiet();
+    }
+    assert(unchanged > 600);
+    std::printf("Dice panel: %u alternating screen checks, %u unchanged frames skipped, all menus, "
+                "direct solos and live knob readings passed.\n",
+                n, unchanged);
+}

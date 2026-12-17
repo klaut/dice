@@ -1,0 +1,493 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dice · Marbles control map</title><style>
+*{box-sizing:border-box}
+:root{--paper:#f8f7f2;--ink:#202329;--rule:#cecec7;--blue:#255c89;--ochre:#aa722e;--grey:#899097;--orange:#e24a32}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.57 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell{max-width:1110px;margin:auto;padding:0 44px;display:grid;grid-template-columns:242px minmax(0,660px);gap:clamp(40px,6vw,96px)}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:52px 24px 40px 0;border-right:1px solid var(--rule)}
+a{color:inherit}
+nav a{display:block;text-decoration:none;font-size:15px;line-height:1.3;padding:6px 6px;border-radius:4px}
+nav a.level3{padding-left:20px;font-size:14px;color:#555b65}
+.manual nav a.level2{font-weight:650;margin-top:9px}
+.manual nav a.level3{padding-top:4px;padding-bottom:4px}
+nav a:hover,nav a:focus{background:#e6e6de;color:#111}
+.level2+.level3{margin-top:2px}
+main a{color:var(--blue);text-underline-offset:.18em}
+details{padding:10px 0}
+summary{color:var(--blue);font-weight:600;cursor:pointer}
+nav details{display:none}
+.toc-return{display:none}
+.install{margin:14px 0;padding:10px 14px;border-left:3px solid var(--ochre);background:#efede4;font-size:15px}
+.install p{margin:6px 0}
+.brand{font-size:31px;letter-spacing:-1.2px;font-weight:650;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);margin-bottom:20px;padding:0 6px 15px}
+.brand img{width:88px;margin:0;background:none;padding:0;image-rendering:auto}
+.knob:before{content:"";border-radius:50%;background:var(--blue);width:14px;height:14px;display:inline-block}
+.knob{white-space:nowrap}.knob:before{margin-inline:1px 5px;width:10px;height:10px;vertical-align:1px}
+.ochre:before{background:var(--ochre)}
+.grey:before{background:var(--grey)}
+.orange:before{background:var(--orange)}
+main{padding:63px 0 95px;min-width:0}
+.scope{display:block;font:650 12px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--blue);letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}
+nav .scope{font-size:10px;margin-bottom:2px}
+#quick-start>ul:first-of-type{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;padding:0;list-style:none;margin:24px 0}
+#quick-start>ul:first-of-type li{border-top:2px solid var(--blue);padding:11px 0 0;margin:0;font-size:16px}
+#quick-start>ul:first-of-type a{display:block;font-size:19px;font-weight:600;line-height:1.4;text-decoration-thickness:1px;margin:0 0 4px}
+.meta{font:600 12px/1.4 ui-monospace,Menlo,monospace;color:var(--blue);letter-spacing:1.3px;text-transform:uppercase}
+h1,h2,h3{line-height:1.1;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(44px,6.6vw,78px);margin:13px 0 8px}
+h1+p{font-size:24px;line-height:1.32;letter-spacing:-.02em;margin:0 0 28px}
+h2{font-size:34px;margin:52px 0 18px;border-top:1px solid #93968f;padding-top:24px}
+h3{font-size:24px;margin:38px 0 14px}
+section{scroll-margin-top:18px}
+.short h2{font-size:29px;margin-top:38px;padding-top:19px}
+.short h1{font-size:clamp(40px,5.7vw,63px)}
+.short h1+p{font-size:21px;margin-bottom:15px}
+.short img:not(.brand img){margin:19px auto}
+.short section.level3{break-inside:avoid}
+p{margin:14px 0}
+ol,ul{padding-left:24px}
+li{padding-left:5px;margin-bottom:10px}
+li::marker{color:var(--blue);font-weight:bold}
+img{display:block;width:min(100%,524px);height:auto;background:black;padding:clamp(8px,2vw,22px);border-radius:13px;margin:26px auto;image-rendering:pixelated}
+.audio{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:16px;margin:22px 0;padding:13px 16px;background:#e8eef0;border-left:3px solid var(--blue)}
+audio{width:290px;max-width:100%;height:42px;flex-shrink:0}
+table{width:100%;border-collapse:collapse;margin:24px 0;font-size:16px;line-height:1.45;text-align:left}
+td,th{padding:11px 9px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--blue);font-size:14px;font-weight:600}
+td:first-child{font-weight:600;min-width:82px}
+tr:last-child td{border-bottom:1px solid #93968f}
+footer{border-top:1px solid var(--rule);margin-top:48px;padding-top:18px;font-size:15px}
+@media(max-width:880px){
+.shell{display:flex;flex-direction:column;padding:0 6vw;gap:0;max-width:720px}
+nav{position:relative;height:auto;padding:8px 0;border:0;border-bottom:1px solid var(--rule)}
+nav .brand{width:100%;margin:0;padding:0;border:none;font-size:26px}
+nav .brand img{width:66px}
+nav{width:100%}
+nav .large-index{display:none}
+nav details{display:block;padding:0 0 6px}
+nav a.level2{color:var(--blue)}
+.toc-return{display:block;font-size:13px;margin:18px 0;text-align:right}
+main{padding-top:18px}
+}
+@media(max-width:600px){
+.meta{font-size:10px;letter-spacing:.5px;word-spacing:0}
+body{font-size:16px}
+h1+p{font-size:21px}
+h2{font-size:30px}
+table{font-size:14px;overflow-wrap:anywhere}
+td,th{padding:8px 5px}td:first-child{min-width:53px}
+table:has(th:nth-child(5)) :is(thead,tbody){display:block}
+table:has(th:nth-child(5)){display:block;width:100%}
+table:has(th:nth-child(5)) tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+table:has(th:nth-child(5)) tr>:first-child{grid-column:1/-1;background:#edede6;border:0;padding:5px 6px}
+table:has(th:nth-child(5)) th:first-child{display:none}
+table:has(th:nth-child(5)) tr>:not(:first-child){font-size:13px;padding:7px 2px;border:0}
+table:has(th:nth-child(5)) tr>:nth-child(2){grid-column:1}
+.audio{align-items:start;flex-direction:column}
+audio{width:100%}
+}
+@media print{nav,.audio,footer,.toc-return,.install{display:none}.shell{display:block}main{padding:0}body{background:white;font-size:11pt}h2,h3{break-after:avoid}img,tr{break-inside:avoid}img{max-width:370px;padding:8px}table{font-size:10pt}.short h2{margin-top:20px}.short #four-patches section{break-inside:auto}.short #four-patches section+section{break-before:page}}
+</style>
+<body class="short"><div class="shell"><nav id="contents" aria-label="Contents"><a href="#marbles-control-map" class="brand">Dice
+<img src="data:image/png;base64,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" alt="" width="88" height="70"></a>
+<div class="large-index"><a class="level2" href="#play-it-like-marbles">Play it like Marbles</a><a class="level2" href="#what-changes-on-the-field">What changes on the Field</a><a class="level2" href="#t--rhythm">t · Rhythm</a><a class="level2" href="#déjà-vu--loop">Déjà Vu · Loop</a><a class="level2" href="#x--melody"><span class="scope">Synth</span> X · Melody</a><a class="level2" href="#x-in-drum">X in Drum</a><a class="level2" href="#y--motion">Y · Motion</a><a class="level2" href="#where-the-patch-cables-go">Where the patch cables go</a></div><details><summary>Contents</summary><a class="level2" href="#play-it-like-marbles">Play it like Marbles</a><a class="level2" href="#what-changes-on-the-field">What changes on the Field</a><a class="level2" href="#t--rhythm">t · Rhythm</a><a class="level2" href="#déjà-vu--loop">Déjà Vu · Loop</a><a class="level2" href="#x--melody"><span class="scope">Synth</span> X · Melody</a><a class="level2" href="#x-in-drum">X in Drum</a><a class="level2" href="#y--motion">Y · Motion</a><a class="level2" href="#where-the-patch-cables-go">Where the patch cables go</a></details></nav>
+<main><div class="meta">OP–1 Field · Open Field · Dice v19 beta</div>
+<section id="marbles-control-map" class="level2">
+<h1><span class="scope">Drum and Synth</span> Marbles control map</h1>
+<p>Find a Marbles control in the table, then follow the page link for its shortcuts. For example, <strong>C · Jitter</strong> is on <strong>T1 · Rhythm</strong>. Turn <strong class="knob grey">grey</strong> to loosen the timing.</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Blue</th>
+<th>Ochre</th>
+<th>Grey</th>
+<th>Orange</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#t--rhythm">T1 · Rhythm (t)</a></td>
+<td>A · Rate</td>
+<td>D · Bias</td>
+<td>C · Jitter</td>
+<td>E · Mode</td>
+</tr>
+<tr>
+<td><a href="#déjà-vu--loop">T2 · Loop (Déjà Vu)</a></td>
+<td>F · Rhythm</td>
+<td>H · Déjà Vu</td>
+<td>I · Length</td>
+<td>G · Melody in Synth, Hits in Drum</td>
+</tr>
+<tr>
+<td><a href="#x--melody">T3 · Melody in Synth</a></td>
+<td>K · Spread</td>
+<td>L · Bias</td>
+<td>M · Steps</td>
+<td>J · Range</td>
+</tr>
+<tr>
+<td><a href="#x-in-drum">T3 · Expression in Drum</a></td>
+<td>K · Spread</td>
+<td>L · Bias</td>
+<td>M · Steps</td>
+<td>J · Range</td>
+</tr>
+<tr>
+<td><a href="#y--motion">T4 · Motion (Y)</a></td>
+<td>Spread</td>
+<td>Bias</td>
+<td>Steps</td>
+<td>Y rate</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="#where-the-patch-cables-go">where the patch cables go</a> to pair rhythms with pitches and use Y to move a control.</p>
+<p>The letters and socket numbers below follow the <a href="https://pichenettes.github.io/mutable-instruments-documentation/modules/marbles/manual/">Mutable Instruments online manual</a>. The booklet uses different letters in places. On the Field, <strong>click</strong> means press the knob down. For a Shift page, hold Shift, tap the T button and release Shift.</p>
+<section id="play-it-like-marbles" class="level3">
+<h2>Play it like Marbles</h2>
+<p>On a modular synth you might patch <strong>t1</strong> to the gate input and <strong>X1</strong> to the pitch input. In Dice that pair is <strong>Main</strong>. Here’s how to play it on its own, even after you’ve changed settings.</p>
+<ol type="1">
+<li>Choose a synth. In Dice, press <strong>Shift + T4</strong>, then let go of Shift. Turn <strong class="knob blue">blue</strong> to Main, <strong class="knob ochre">ochre</strong> to <strong>current</strong>, <strong class="knob grey">grey</strong> to octave <strong>0</strong> and <strong class="knob orange">orange</strong> to <strong>90</strong>. Choose Pulse and Answer in turn and set each sound to <strong>mute</strong>.</li>
+<li>Press <strong>Shift + T3</strong>. Set <strong>Random</strong>, <strong>together</strong>, <strong>per part</strong>, <strong>Original</strong> from left to right. Click <strong class="knob ochre">ochre</strong> if needed so the top says <strong>Original Steps</strong>. Each t pulse now picks a pitch for its own X output.</li>
+<li>Press <strong>Shift + T1</strong>. Choose <strong>Field</strong> and click <strong class="knob ochre">ochre</strong> for <strong>x1</strong>. If a beat name appears, click <strong class="knob blue">blue</strong> until it says <strong>Beat off</strong>. For a separate tempo, turn blue to <strong>Free</strong> and set <strong>120 BPM</strong> on T1.</li>
+<li>Press <strong>T1</strong>. Choose <strong>1 · coin toss</strong> with <strong class="knob orange">orange</strong>. For Field clock set <strong class="knob blue">blue</strong> to <strong>1/4</strong>. Click <strong class="knob ochre">ochre</strong> for Bias 50 and <strong class="knob grey">grey</strong> for Jitter 0.</li>
+<li>On <strong>T2</strong>, turn both outside switches <strong>Off</strong> for fresh rhythms and pitches. On <strong>T4</strong>, click <strong class="knob grey">grey</strong> to set Send depth to zero.</li>
+<li>Press <strong>T3</strong>. Click <strong class="knob blue">blue</strong>, turn to <strong>33 · MI Major</strong> and click blue again. Hold Shift and click <strong class="knob grey">grey</strong> for transpose 0. Set the first three knobs to <strong>50</strong> and <strong class="knob orange">orange</strong> to <strong>2</strong> octaves. Hold C and turn <strong class="knob grey">grey</strong> towards <strong>75</strong>. Listen as the pitches settle into C major.</li>
+</ol>
+<p>To hear the other side of the coin toss, give <strong>Answer</strong> the <strong>current</strong> sound at <strong>+1</strong> octave. With <strong>Pulse</strong> muted, you can hear t1 and t3 take turns. For a repeating rhythm with changing pitches, press <strong>T2</strong>, click <strong class="knob ochre">ochre</strong> for 50 and click <strong class="knob blue">blue</strong> to turn rhythm repeat <strong>On</strong>. <a href="Dice-Guide.html#four-patches">Try four patches</a> for more ways to use the outputs.</p>
+</section>
+<a class="toc-return" href="#contents">↑ Contents</a><section id="what-changes-on-the-field" class="level3">
+<h2>What changes on the Field</h2>
+<table>
+<thead>
+<tr>
+<th>On Marbles</th>
+<th>In Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You choose where triggers and voltages go by patching cables.</td>
+<td>Main pairs t1 with X1, Pulse pairs t2 with X2 and Answer pairs t3 with X3. On <strong>Shift + T4</strong> choose a sound in Synth or a key and an X action in Drum.</td>
+</tr>
+<tr>
+<td>The original Drums mode generates two rhythms around a clock pulse.</td>
+<td>Turn orange on T1 to <strong>3 · drums</strong>. Dice starts a fresh kit on <strong>Backbeat</strong>, one of five additional patterns. <a href="Dice-Guide.html#a-marbles-drum-patch">Try the original drum patch</a>.</td>
+</tr>
+<tr>
+<td>The X outputs span 0 to 2 V, 0 to 5 V or −5 to +5 V.</td>
+<td>Random centres a span of 2, 5 or 10 octaves on the key you play. Choose <strong>current</strong> for fine tuning and slides. Other synth slots play in semitones.</td>
+</tr>
+<tr>
+<td>Steps at noon holds each voltage. Left smooths the changes. Right quantizes them.</td>
+<td>On <strong>T3</strong>, grey at <strong>50</strong> can play between keys. Try <strong>75</strong> with <strong>MI Major</strong> for a major scale, <strong>100</strong> for the root. <a href="Dice-Guide.html#how-steps-works">How Steps works</a> explains the stages and the differences between scales.</td>
+</tr>
+<tr>
+<td>Button N sets how all three X outputs follow Spread, Bias and Steps.</td>
+<td>In <strong>Random</strong>, <strong>Original Steps</strong> follows Marbles. Dice adds <a href="Dice-Guide.html#shared-steps">Shared Steps</a> so only Spread and Bias change direction in Mirror or Tilt.</td>
+</tr>
+<tr>
+<td>Button O samples an incoming pitch voltage. Holding O teaches the module a scale.</td>
+<td><strong>Keys</strong> takes pitches from the keyboard or MIDI. One held key repeats. A chord lets Dice pick a different key each time. <strong>Learn</strong> saves a scale for later. The two jobs have separate controls.</td>
+</tr>
+<tr>
+<td>You can patch several voltages to different destinations.</td>
+<td><strong>Send</strong> routes one source at a time. Choose Y or an X output. A bend sent to <strong>pitch</strong> moves the current synth after quantization, including any parts sharing it.</td>
+</tr>
+<tr>
+<td>The module can run from its own clock or an incoming pulse.</td>
+<td>Dice runs on the Field’s sequencer clock. <strong>Free</strong> sets a separate tempo. Use <strong>/4</strong>, <strong>x1</strong> or <strong>x4</strong> for the original range choices. Extra ratios and the five beats on Timing are Dice additions.</td>
+</tr>
+<tr>
+<td>Déjà Vu keeps a set of choices while you play.</td>
+<td>The two Loop switches do that here too. <strong>Hold</strong> lets you lift your fingers. <strong>Memory</strong> saves the pattern, including its routing. Keep the synth sounds in their slots.</td>
+</tr>
+</tbody>
+</table>
+<p>These settings follow the <a href="https://pichenettes.github.io/mutable-instruments-documentation/modules/marbles/manual/">original Marbles controls</a>. The tables below show where to find each one on the Field.</p>
+</section>
+<a class="toc-return" href="#contents">↑ Contents</a><section id="t--rhythm" class="level3">
+<h2>t · Rhythm</h2>
+<p><img src="data:image/png;base64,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" width="480" height="170" alt="T1 puts Rate, rhythm Bias, Jitter and Mode under the four knobs" /></p>
+<table>
+<thead>
+<tr>
+<th>Marbles</th>
+<th>Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A · Rate</strong></td>
+<td><strong>T1</strong> · turn <strong class="knob blue">blue</strong>. Synth starts at 1/4 and Drum at 1/8. For a separate tempo, set Clock to Free on Shift + T1. The starting tempo is 120 BPM.</td>
+</tr>
+<tr>
+<td><strong>B · Clock range</strong></td>
+<td><strong>Shift + T1</strong> · turn <strong class="knob ochre">ochre</strong> for slower or faster pulses. Click for <strong>x1</strong>. <a href="Dice-Guide.html#how-to-read-range">Read the ratios</a>.</td>
+</tr>
+<tr>
+<td><strong>C · Jitter</strong></td>
+<td><strong>T1</strong> · turn <strong class="knob grey">grey</strong>. Click for steady timing.</td>
+</tr>
+<tr>
+<td><strong>D · t Bias</strong></td>
+<td><strong>T1</strong> · turn <strong class="knob ochre">ochre</strong>. Click for 50.</td>
+</tr>
+<tr>
+<td><strong>E · Rhythm mode</strong></td>
+<td><strong>T1</strong> · turn <strong class="knob orange">orange</strong> for all six modes. With Beat off, click to cycle through the first three. Hold until the screen names the alternate, then release. Click once to return to its partner.</td>
+</tr>
+<tr>
+<td><strong>Hold E + Bias</strong></td>
+<td>On <strong>T1</strong>, hold <strong class="knob orange">orange</strong> and turn <strong class="knob ochre">ochre</strong> for Gate. Or use Shift + T1, grey.</td>
+</tr>
+<tr>
+<td><strong>Hold E + Jitter</strong></td>
+<td>On <strong>T1</strong>, hold <strong class="knob orange">orange</strong> and turn <strong class="knob grey">grey</strong> for Variation. Or use Shift + T1, orange.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Marbles mode light</th>
+<th>Steady</th>
+<th>Blinking</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Green</td>
+<td><strong>1 Coin toss</strong> · one side at a time</td>
+<td><strong>4 Separate</strong> · independent chances</td>
+</tr>
+<tr>
+<td>Yellow</td>
+<td><strong>2 Bursts</strong> · changing speed ratios</td>
+<td><strong>5 Ratios</strong> · a fixed pair of speeds</td>
+</tr>
+<tr>
+<td>Red</td>
+<td><strong>3 Drums</strong> · kick and snare patterns</td>
+<td><strong>6 Rests</strong> · one side or a gap</td>
+</tr>
+</tbody>
+</table>
+<p>A short click in an alternate mode returns to its partner. These are the six modes available from the <a href="https://github.com/pichenettes/eurorack/blob/f4cfa7697095a28d292bff758beb51deb49b5a86/marbles/ui.cc#L341-L357">original mode button</a>.</p>
+</section>
+<a class="toc-return" href="#contents">↑ Contents</a><section id="déjà-vu--loop" class="level3">
+<h2>Déjà Vu · Loop</h2>
+<p><img src="data:image/png;base64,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" width="480" height="170" alt="The rhythm and melody switches sit on either side of Déjà Vu and Length" /></p>
+<table>
+<thead>
+<tr>
+<th>Marbles</th>
+<th>Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>F · t switch</strong></td>
+<td><strong>T2</strong> · click <strong class="knob blue">blue</strong> to repeat the rhythm.</td>
+</tr>
+<tr>
+<td><strong>G · X switch</strong></td>
+<td><strong>T2</strong> · click <strong class="knob orange">orange</strong> to repeat notes in Synth or X choices in Drum.</td>
+</tr>
+<tr>
+<td><strong>H · Déjà Vu</strong></td>
+<td><strong>T2</strong> · turn <strong class="knob ochre">ochre</strong>. Left introduces new choices, centre repeats and right shuffles. Click for 50.</td>
+</tr>
+<tr>
+<td><strong>I · Length</strong></td>
+<td><strong>T2</strong> · turn <strong class="knob grey">grey</strong>. Click grey while holding a key for hands-free play.</td>
+</tr>
+<tr>
+<td><strong>Hold F or G</strong></td>
+<td><strong>T2</strong> · turn <strong class="knob blue">blue</strong> or <strong class="knob orange">orange</strong> to <strong>Lock</strong>, or hold until <strong>Release to lock</strong> appears and let go. Lock ignores Déjà Vu. Click to return to On.</td>
+</tr>
+<tr>
+<td><strong>New choices</strong></td>
+<td>For the manual’s double-tap gesture, use <strong>Shift + T2</strong>. Turn ochre to <strong>new</strong>, grey to rhythm, notes (expression in Drum) or both, then click orange twice.</td>
+</tr>
+<tr>
+<td><strong>Reset t or X</strong></td>
+<td><strong>Shift + T2</strong> · choose <strong>restart</strong>, select the side with grey, then click orange once.</td>
+</tr>
+</tbody>
+</table>
+<p>Marbles <a href="https://pichenettes.github.io/mutable-instruments-documentation/modules/marbles/firmware/">firmware 1.3</a> uses <strong>E + N</strong> to switch two voltage inputs to reset duties. In Dice, use <strong>Restart</strong> on the Memory page. Drum restarts each time you stop and play again. Synth restarts after a pause longer than both three seconds and four pulse intervals. The knob settings stay in place.</p>
+</section>
+<a class="toc-return" href="#contents">↑ Contents</a><section id="x--melody" class="level3">
+<h2><span class="scope">Synth</span> X · Melody</h2>
+<p>In <strong>Synth</strong>, X chooses pitches. For a kit, see <a href="#x-in-drum">X in Drum</a>.</p>
+<p><img src="data:image/png;base64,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" width="480" height="170" alt="T3 puts Spread, pitch Bias, Steps and the octave span under the knobs" /></p>
+<table>
+<thead>
+<tr>
+<th>Marbles</th>
+<th>Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>J · Voltage range</strong></td>
+<td><strong>T3</strong> · turn or click <strong class="knob orange">orange</strong>. The three spans become 2, 5 or 10 octaves centred on the key you hold in Random.</td>
+</tr>
+<tr>
+<td><strong>K · Spread</strong></td>
+<td><strong>T3</strong> · turn <strong class="knob blue">blue</strong>. Narrow the pitch choices or push them towards the edges.</td>
+</tr>
+<tr>
+<td><strong>L · X Bias</strong></td>
+<td><strong>T3</strong> · turn <strong class="knob ochre">ochre</strong>. Favour low or high notes. Click for 50.</td>
+</tr>
+<tr>
+<td><strong>M · Steps</strong></td>
+<td><strong>T3</strong> · turn <strong class="knob grey">grey</strong>. Turn left for slides. At 50, pitches can fall between keys. Turn right to hear the scale. <a href="Dice-Guide.html#melody-1--hear-what-steps-does">Hear the same loop four ways</a>.</td>
+</tr>
+<tr>
+<td><strong>N · X mode</strong></td>
+<td><strong>Shift + T3</strong> · turn <strong class="knob ochre">ochre</strong>. Green is Together, yellow is Mirror, red is Tilt. In Random, release Shift and click <strong class="knob ochre">ochre</strong> for <a href="Dice-Guide.html#shared-steps">Original or Shared Steps</a>.</td>
+</tr>
+<tr>
+<td><strong>O · External processing</strong></td>
+<td>Press <strong>Shift + T3</strong> and release Shift. Turn <strong class="knob blue">blue</strong> to <strong>Keys</strong>. Hold one note for a repeating pitch or a chord for a changing melody. Choose <strong>Random</strong> to go back.</td>
+</tr>
+<tr>
+<td><strong>Hold J · Pick a scale</strong></td>
+<td>Press <strong>T3</strong> and click <strong class="knob blue">blue</strong>. Turn <strong class="knob blue">blue</strong> one scale at a time. Click <strong class="knob blue">blue</strong> to go back.</td>
+</tr>
+<tr>
+<td><strong>Hold O · Record a scale</strong></td>
+<td>Press <strong>T3</strong> and click <strong class="knob blue">blue</strong>. Turn <strong class="knob orange">orange</strong> to <strong>Learn</strong> and click it. Play your scale. Pick a custom slot with <strong class="knob ochre">ochre</strong> and click <strong class="knob orange">orange</strong> to save.</td>
+</tr>
+<tr>
+<td><strong>Restore a factory scale</strong></td>
+<td>Choose it again from scales 33–38. Dice keeps the six originals separate from your custom slots.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>J and O are buttons on Marbles.</strong> Follow the right column on the Field. In Scales, you can skip ahead with <strong class="knob ochre">ochre</strong>. It jumps between <strong>Common</strong> (1–32), <strong>Marbles</strong> (33–38) and your saved <strong>Custom</strong> scales (39–46).</p>
+<p><strong>Keys</strong> uses the notes under your fingers right now. Choosing from a chord is an extra Dice feature. <strong>Learn</strong> counts how often you play each note to make a scale you can use later.</p>
+<p>With a shared X clock and <strong>Keys + Together</strong>, X2 echoes X1 one step later and X3 follows two steps later. Try <strong>all t2</strong> for the X clock to hear it.</p>
+</section>
+<a class="toc-return" href="#contents">↑ Contents</a><section id="x-in-drum" class="level3">
+<h2>X in Drum</h2>
+<p><img src="data:image/png;base64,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" width="480" height="170" alt="The X action for each part appears above the Expression controls" /></p>
+<p>The Marbles X outputs send changing voltages. In Drum you choose how to use each one. Press <strong>Shift + T4</strong>, release Shift and select a row with <strong class="knob blue">blue</strong>. Turn <strong class="knob ochre">ochre</strong> to choose its job.</p>
+<table>
+<thead>
+<tr>
+<th>Patch idea</th>
+<th>X action in Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leave X unpatched</td>
+<td><strong>Fixed</strong> leaves the assigned key at its set strength.</td>
+</tr>
+<tr>
+<td>Send X to a drum’s level</td>
+<td><strong>Accent</strong> changes the velocity at each strike.</td>
+</tr>
+<tr>
+<td>Send X to a drum’s pitch</td>
+<td><strong>Tune</strong> sets the pitch at the start of a hit. Use a sampled drum for the clearest effect.</td>
+</tr>
+<tr>
+<td>Switch between two sounds</td>
+<td><strong>Alt pad</strong> picks A or B. Click grey once, tap A and then B. This choice is built into Dice.</td>
+</tr>
+</tbody>
+</table>
+<p>On <strong>T3</strong>, Spread and Bias shape the X values. <strong>Steps</strong> smooths them to the left and reduces the number of choices to the right. <strong>Range</strong> limits the change in velocity or tuning. A drum does not glide while it rings. <strong>Keys</strong>, <strong>Learn</strong>, scales and keyboard transpose belong to Synth.</p>
+<p><strong>To repeat the hat choices</strong>, set Déjà Vu to <strong>50</strong> and turn <strong class="knob orange">orange</strong> on Loop to <strong>On</strong>. Each part counts its own X steps with the default clock. A two-hit snare line takes longer to repeat eight choices than a hat that plays every step. Locking X leaves Y free. If Y controls velocity you can still hear changes in strength on a Fixed row.</p>
+<p><a href="Dice-Guide.html#a-marbles-drum-patch">Play a Marbles drum patch</a> · <a href="Dice-Guide.html#play-a-drum-kit">Set up a kit from scratch</a></p>
+</section>
+<a class="toc-return" href="#contents">↑ Contents</a><section id="y--motion" class="level3">
+<h2>Y · Motion</h2>
+<p><img src="data:image/png;base64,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" width="480" height="170" alt="T4 gives Y its own Spread, Bias, Steps and rate" /></p>
+<table>
+<thead>
+<tr>
+<th>Marbles</th>
+<th>Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hold N + Spread</strong></td>
+<td><strong>T4</strong> · turn <strong class="knob blue">blue</strong> for Y Spread.</td>
+</tr>
+<tr>
+<td><strong>Hold N + X Bias</strong></td>
+<td><strong>T4</strong> · turn <strong class="knob ochre">ochre</strong> for Y Bias.</td>
+</tr>
+<tr>
+<td><strong>Hold N + Steps</strong></td>
+<td><strong>T4</strong> · turn <strong class="knob grey">grey</strong> for Y Steps.</td>
+</tr>
+<tr>
+<td><strong>Hold N + Rate</strong></td>
+<td><strong>T4</strong> · turn <strong class="knob orange">orange</strong>. Choose a new value every 1 to 64 X2 steps.</td>
+</tr>
+<tr>
+<td><strong>Patch Y or X to a control</strong></td>
+<td><strong>T4</strong> · click <strong class="knob blue">blue</strong> for Send. Turn blue to choose Y or X1–X3, ochre for the destination and grey for the amount.</td>
+</tr>
+</tbody>
+</table>
+<p>Y keeps moving through a locked loop. Dice starts at <strong>/8</strong>, following the <a href="https://github.com/pichenettes/eurorack/blob/f4cfa7697095a28d292bff758beb51deb49b5a86/marbles/settings.cc#L182-L198">published initial setting</a> and <a href="https://github.com/pichenettes/eurorack/blob/f4cfa7697095a28d292bff758beb51deb49b5a86/marbles/marbles.cc#L181-L194">divider table</a>. To try the slower rate in the printed instructions, turn orange to <strong>/16</strong>.</p>
+</section>
+<a class="toc-return" href="#contents">↑ Contents</a><section id="where-the-patch-cables-go" class="level3">
+<h2>Where the patch cables go</h2>
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAACqCAIAAAD6Agt8AAAACXBIWXMAAAAAAAAAAQCEeRdzAAAOP0lEQVR4nO3dvZIkRxWG4ZkILF0FYEpggIsnUyFrbVnycLgCwACuAAdPlmxZCpnycJGBJFPoKtYdWlERTTKnz9kvf+tU1fsYG7vV2VnZuR1nvs7Jrnp+AgCk9LO9BwAAeIwCDQBJuQX606/f1vb12Yfv9Q0GAPA/ixL0y8vLw+PPz89Tz6j0r7e8rPin9RV+MG8z4L3S+NGD8v7TT/Yyk3t3gb7/fzRkagBAs6Vr0DalZkiv/Wdf//lgFzY68TP7lE75geCg+CUhACT17gK9OCXZNFrmUC9xl8fLHuKEXrbU+9THcyll7CrfM0rubgtrcT9eDLTjjMdcHleiZfzagSp1CZr1aABYZukSR386VpSZN36WTcfemJVx4ulRxvQSa/ys2rP0iMccj1zvB2jAGjQAJFVXoDtXNvRsm0d/Br8UJS32r4/ZVWN7dq+N11s/kjKGa0/QrEcDwFQ7LHGMzdF6ep2X3NnFUWVeYrVrvvP2brO+jAVYgwaApNoL9PD1aG89t8yn3q5k71nKTufy7235Oh7zaaxZO+4Zybw918r+7tOIl+9P/MITIkEDQFKLCrSXKO1xJXvqz1L2YNQ+2jbmQ1NCk9fGHu+PYHoPcUt9zGOPH8KhB38aboHmvwcA9sUSBwAkRYEGgKQeF+if/+o3i8cBAFf247ff2IOPC/TDpgCAlVjiAICkKNAAkBQFGgCSokADQFIUaABI6nWBZoMdAOzl1Q46EjQAJEWBBoCkKNAAkBQFGgCSel2gP/z7P8t/fv2H3z182tbMe7Stpf7c2uMzztXTJzL4z7//dfvzF7/+7d4Deexvf/nr7c8//vlPk/rfXn4p7VQso8zJ4nkjQQNAUhML9KswXvWs2tTZdq747P19kp2RkPfRIflHiqmUOdll3kjQAJBUdYEuc2WcdmtzqO2t7MH+vedcHu+Mdpz2WV6beF07bplBvOhWGz3K3rx+vDa144nPFY+/2bZ2XLLryHGb8tHZK9EbO6VQLJg3EjQAJFVdoOMk20ZP4hkyprLTQ0n09ll5XuNmbLq0vdUe0RcB4yNxb828tFseVxKx3rKf94HjampnYNm8kaABIKmdC7SSGZU16LGU8cw+y/nYrNp2RAks19yKUOXKezY8yptt8byRoAEgqWEFujbb1mbnzb7r0fG3Da8jDhGzlzLnhZcdQ6Wy4jx2VZrsHPPeDIvnjQQNAEk1FmhlD2+8Y3ps/tV3Z/fQd1uvGc9s3i+pyxDh7TiekaOV8fT01hmOyt0X9rjexms5NjtzLQ4rfjPsMm8kaABI6nWBrgp6ceP+zBjvjM58rraZyZmylYAQL9W19dDW0nu09ngzJefqWXjePmjysjX2jToECRoAkqJAA0BSFGgASIoCDQBJvS7QP377zS7jAAC8QoIGgKQo0ACQFAUaAJKiQANAUhRoAEiKAg0ASTUW6O++/+H25wfv//KdbUpxe/0s9vioc1m1/dje2nrAbC8vL7c/n5+f9x7IY59/8eXtz0/efDyp/+3ll9JOxTLKnCyeNxI0ACQ1pUDryVd/7oxzWWP78VI5sCPvo0PyjxRTKXOyy7yRoAEgqeoCXaZCL132rNuWzy1zqP17z7najE3ryrp5/9p6v3jRrTZ6lL15/XhtascTnysef7Nt7bhk15HjNuWjs1eiN3ZKoVgwbyRoAEiqukB7STYWt48frT1jW54tn2vPPlbPWnzPq6s1Nl3a3mqP6IuA8ZG4t2Ze2i2PK4lYb9nP+8BxNbUzsGzeSNAAkNT0At2TnW2b/t5ia5Kpt8dDWYM+LptV244ogeWaWxGqXHnPhkd5sy2eNxI0ACQ1rEB73+4blZ03Xo5euTJrR9hGWV/O+S3EOETMXsqcF152DJXKivPYVWmyc8x7MyyeNxI0ACTVWKDtKqp3ZQxvpXVUNlTONYr3qu15493iynU/9HXqebxfUpchwttxPCNHK+Pp6a0zHJW7L+xxvY3Xcmx25locVvxm2GXeSNAAkFRXgY53LvdT+p99LqVl7Xcpe861nhIQ4qW6th7aWnqP1h5vpuRcPQvP2wdNXrbGvlGHIEEDQFIUaABIigINAElRoAEgKQo0ACRFgQaApCjQAJAUBRoAkqJAA0BSFGgASIoCDQBJNRbot1+9uf353kdfBI9aXvvas5THR52r7Lm/H+SX/JYia+5JaCWflqmUK9VxNTsAwE+mFOg4WceZVGkz6lxK+9p+gIO68l29lRvG6zeVH4gEDQBJVRfocpV2bLq0vZWrzPbv63lr317uLpVt9LSu9xOPp0e86FYbPbybVihtascTnysefzPlbilxm/LRsSvR8Yuddyucs1owVyRoAEiqukDrSVbfERH3ppxx1O4Lb0+IbRMn2f4MW5uylYRea2y6tL3VHtEXAeMjcW/NvLRbHlcSsd5SN/VDwwnUfnrwPqgNR4IGgKQmFui29Gcp+XTU7ova1WSvh1GfHpREr8xGBvF9C/UjSmAhHr4y6UPDyShvtsVzSIIGgKSGFehR+47jNhn2cijmJfoM4hAx+1fb88LLjgFTWXHuX5UmO+u8NwN39QYA/KSxQMd7b5XrY4zdPR2fayX9tcdr67Vr2TN4v6QuQ4S343hGjlbG09NbZzgqd1/Y43obr+Xs63Kw0yN+M4x9+4lI0ACQVFeBjncu91P6z3CutvHU9lz76ChKQIiX6tp6aGsZf02u57wiJefqWXjl1eyulpetsW/UIUjQAJAUBRoAkqJAA0BSFGgASIoCDQBJUaABICkKNAAktbRAf/r124fHP/vwvalnnNd/Htm+UWnlv4JK6bvvfwge/eD9Xzb0Vvusa3r5/Ue3P5//8dXeA/k/26g2K8dGggaApHYo0DbPXifnznCsZHosNvPGyRpntaXmMkevQYIGgKSSFmi7Wl3m6zJxly1tG9v+yvrvNd52X/Nzp3ubqcvcXT4ar0Qr/XiJ3juj7edMbJ4tV4e9tWx7PO5nX0kLNABghwIdp2PviE3B8ZEyX587OytXjtbvEa6ova+5cmfFI1L2ZmyP6i1r+1fan28PiZ6O1/QzDwkaAJJKsYvD8nZMx/2cOynHRqXjtnMp7c+ao0cZtT/kOvtMRu2pWL83Q0eCBoCk0hVob9VYydQ9/cMi87ZR1nzLNvHa8ca29J51prXmWLxGXO5ctn/X+9lXugINANikK9B2d/PY3s6XnWvvI663aVs7PtOKs3JFDmXfsW1ZtvH6ic+onMUbT37euvCWdr3v9XnpOM7OSj9lm5V7PNIVaADAZmmB1tNr3LI2BZ8vNZfa7iOut2m7+/jRvz2op85RLdf3k5OeTEe1VPrZa52aBA0ASVGgASApCjQAJDW4QK+/ZwowireP4uiruvnFezauLF2Cjr+oMqPQn+OrK2+/etPwe7lRN8q6zsVFFXGhP9+li/LYt9DP2H43uEDfy9w5qt5RnGPT8e7uRZMauti9qOW5jFwS6RI0arVV57GXUjrTl1N6UNn3ctbKToE+toc1kbsUAucwskDHyxpVix5KY/22WF7Ph7stVlVEbVuVVk7a1u2ofiZR7kc1PBp7X/62j9o29sJJbf3sLg6/w6OxfqOssmX85e95yX18gr5VunnXooPiVvi2ajiqRl/HrZZxJ+9d3OpdXASvaWSBvtXlrRC/Ksf3f9Z+1bt2R0d8yyv7rBPfFuteo4MGT6tulDX2hluT3OryVohfleP7P5XUqV+uyLvZq72IUu2z9AuZJsnRt7q8FeJX5fj+T/2r2GNvIxsn6/i2s6OM38Xxqhw3VGcMRIjW3Wv0kym1SWrZWd1r9JMptef7vV+V8UscD3N0W3WOLz2q3xbrlBl5iOSpdr2HObq2OiuJVelTvwCpcvbkHubo2uqsp+PafpT2M3L0lF0cZY5+ojLu4b52cdlS26zM0U9k54XKHP10+ey8mbXN7l6j+6uzl6P1m8/W5ujTJG6qc5t7jd6rOis3wdId6GfMvUbPq87HqvsT90GfoMBl461IKAdR5UBF7WSOVUBnG1Ogq3bRrcnU+p6NQ98WK9itEcfnUTfKsr3ZVWy9n11UxVLlVrC1z/La968dJ78JVtWibVy4latw6De4UkayZgsg3yQ8PFujkxQ+AJ3GFOiBkdPryh5vuy1W7fFDeOeu54dPGdhyVJtdDIyT+l5p5fiaW2TtaOBqxuzbX3k3nJ2NBH0SacsfgGYUaABIigINAElRoAEgKQo0ACRFgQawgyt8nar/V/cUaABIigINYAdsDFVQoAEgqWEF+vMvvgwe/eTNxw/b2+Nt5+3v5yi813u1ediLfZ/vO+fH+n9/eXl5ePz5+XnqGZX+9ZYrkaABIKlhBbr8Ga78VB/1M39UBp/R8zzlDMefXTBWOeeZ3yGZ2ZSaIb32n33G5wMSNAAktUOBLhOft5ZaPhqvusb92IypJP38mdTOjB1zvFraNs9ePz3zfKYcqs+GVTtjZT/nm0mbRssc6iXu8njZQ5zQy5Z6n/p4epCgASCpHQq0snLqJcQyIyj92GedL2tYemKN51nv55rz7FFmo//zxHFXw/vTsaLMvPGzbDr2xqyMcywSNAAkdfICrewkyb/i7Ilf3crXZUdS+1nnTJQ8m20/9Up6ts2jP4O3OXmBBoDjSl2g12SKI+7iUNSuZs521nluUzvn+lwdZVV6bI7W0+u85M4uDgC4kJ33Qff8tJ/RzyZ/+oh5a761r2tUP5tzzPOa3cfeTmpvDuPvBGRmc7S3nlvmU29XsvcsZadz+fe2fB2PuQ0JGgCSmlKge67C4T0a7xOY10822eYn20r3bP2z2jNj+v9aTl6itMeV7Kk/S9mDUfto25hrkaABICkKNAAkRYEGgKQo0ACQ1H8BQqRyX5Ejo3wAAAAASUVORK5CYII=" width="480" height="170" alt="Routing pairs t1 and X1 with Main, t2 and X2 with Pulse, and t3 and X3 with Answer" /></p>
+<table>
+<thead>
+<tr>
+<th>Original sockets</th>
+<th>Field equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1 · Rhythm inputs</strong></td>
+<td>Send can move <strong>t bias</strong>, <strong>rate</strong> or <strong>jitter</strong>.</td>
+</tr>
+<tr>
+<td><strong>2 · Rhythm clock</strong></td>
+<td><strong>Shift + T1</strong> · choose Field or Free. Field follows the Field’s clock.</td>
+</tr>
+<tr>
+<td><strong>3 · t outputs</strong></td>
+<td><strong>Shift + T4</strong> · t1 triggers Main, t2 triggers Pulse and t3 triggers Answer.</td>
+</tr>
+<tr>
+<td><strong>4 · Déjà Vu input</strong></td>
+<td>Choose <strong>deja vu</strong> on Send. Turn the relevant Loop switch On.</td>
+</tr>
+<tr>
+<td><strong>5 · X inputs</strong></td>
+<td>Send can move <strong>steps</strong>, <strong>spread</strong> or <strong>X bias</strong>. For a live melody in Synth, select Keys.</td>
+</tr>
+<tr>
+<td><strong>6 · X clock</strong></td>
+<td><strong>Shift + T3</strong> · turn grey to <strong>per part</strong>, <strong>all t1</strong>, <strong>all t2</strong>, <strong>all t3</strong> or a separate division.</td>
+</tr>
+<tr>
+<td><strong>7 · X and Y outputs</strong></td>
+<td>X1, X2 and X3 choose pitches in Synth or shape hits in Drum. Y or any X can also move one Send destination.</td>
+</tr>
+</tbody>
+</table>
+<p>Dice uses the Field’s keyboard, MIDI input, internal clocks and sounds. It has one Send assignment, no physical control-voltage sockets and no separate MIDI outputs for the three lines. In Synth, a kit row plays a fixed key and you can mix drums and synths across rows. In Drum, all three rows use the current kit.</p>
+<p><strong>Shift knobs.</strong> In <a href="Dice-Guide.html#drum--shift-shortcuts">Drum</a> they control Part, Load, Pad A and Pad B. In <a href="Dice-Guide.html#synth--shift-shortcuts">Synth</a> they control Scale, Load, Transpose and Tool.</p>
+<p><strong>Extra Field shortcuts.</strong> Click <strong class="knob grey">grey</strong> on Loop for Hold. In Synth, <strong>Shift + a piano key</strong> transposes a phrase. <strong>Shift + T2</strong> opens the eight memories for the current instrument. <strong>Shift + T4</strong> opens Routing. Select a synth row and click grey twice to share a single synth.</p>
+</section>
+</section>
+<footer><a href="#marbles-control-map">Back to the beginning</a></footer></main></div></body></html>
