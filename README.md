@@ -4,7 +4,7 @@
 
 **Dice is a sequencer for the OP-1 Field based on Mutable Instruments’ Marbles.** Hold a key and Dice makes a melody or a drum beat. Loop the whole pattern, or keep the rhythm and let the notes change.
 
-**[Download Dice v19 beta](https://github.com/klaut/dice/releases/download/v19-beta/dice.pack)** · [Quick start](https://klaut.github.io/dice/#start) · [Illustrated manual](Dice.pdf)
+**[Download Dice v20 beta](https://github.com/klaut/dice/releases/download/v20-beta/dice.pack)** · [Quick start](https://klaut.github.io/dice/#start) · [Illustrated manual](Dice.pdf)
 
 ## Install
 
@@ -20,7 +20,9 @@ You’ll need an OP-1 Field running OS **1.7.3** with [Open Field](https://githu
 2. Press **Shift + Sequencer**. Turn **blue** to **dice**, then press **Sequencer** to switch it on.
 3. Hold a key to play. Let go to stop.
 
-**To play hands-free**, keep the key down, press **T2** and click **grey**. When **HOLD** appears, let go. Click **grey** on **T2** again to stop.
+**To play hands-free**, hold a key on **Loop** and click **grey**. Let go when **HOLD** appears. Click grey again to stop.
+
+**Watch the three parts** · On Loop, press **T2** for the roll. Press **T2** again for the knobs. You can switch views while Dice plays.
 
 | Synth | Drum |
 |---|---|
@@ -28,9 +30,13 @@ You’ll need an OP-1 Field running OS **1.7.3** with [Open Field](https://githu
 | Start with one melody. Add up to two more on the same synth or give each part its own sound. | Dice starts on the first three keys of your kit. Choose any three keys to use your own kick, hi-hat and snare. |
 | [Make a melody](docs/Guide.md#synth--1-pick-a-sound) | [Set up a kit](docs/Guide.md#drum--1-pick-a-kit) |
 
+| Synth · Pitch and length | Drum · Hit strength |
+|---|---|
+| ![Three rows of notes](docs/screens/dice-roll-synth.png) | ![Drum hits at different levels](docs/screens/dice-roll-drum.png) |
+
 ## Loop a pattern
 
-While Dice is playing, press **T2**. Set **Length** with **grey**. Click **ochre** to set **Déjà Vu** to **50**.
+On **Loop**, set **Length** with **grey**. Click **ochre** to set **Déjà Vu** to **50**.
 
 - Turn **blue** to **On** to repeat the rhythm.
 - Turn **orange** to **On** to repeat the notes in Synth or the accents in Drum.
@@ -39,9 +45,9 @@ Leave both on to repeat the whole pattern. The [quick start](manual.md#save-and-
 
 ## Guides and examples
 
-[Marbles control map](docs/Marbles.md) · [Four examples you can play in a browser](https://github.com/klaut/dice/releases/download/v19-beta/Dice-Patches.html) · [Pack and guides in one ZIP](https://github.com/klaut/dice/releases/download/v19-beta/Dice-v19-beta.zip)
+[Marbles control map](docs/Marbles.md) · [Four examples you can play in a browser](https://github.com/klaut/dice/releases/download/v20-beta/Dice-Patches.html) · [Pack and guides in one ZIP](https://github.com/klaut/dice/releases/download/v20-beta/Dice-v20-beta.zip)
 
-**Beta testing** · We’ve tested v19 on a computer with Open Field 0.53. If you try it on your Field, [tell us how it went](https://github.com/klaut/dice/issues).
+**Beta testing** · We’ve tried v20 on the Field with Twine24 and the Cherry kit. If you try it on your Field, [tell us how it went](https://github.com/klaut/dice/issues).
 
 Dice is an independent project by [klaut](https://github.com/klaut), adapted from Emilie Gillet’s [Marbles firmware](https://github.com/pichenettes/eurorack/tree/f4cfa7697095a28d292bff758beb51deb49b5a86/marbles).
 

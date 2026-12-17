@@ -8,9 +8,17 @@ Dice is a three-part sequencer based on Mutable Instruments’ Marbles. Choose *
 2. Press `shift` + `sequencer`. Turn `blue` to **dice**. Press `sequencer` to switch it on.
 3. Hold a piano key to play. Release it to stop.
 
-For hands-free play, hold a key, press `T2` and click `grey`. When **HOLD** appears, release the key. To stop, release all keys and click `grey` on `T2` again.
+Dice opens on **Loop**. To keep playing, hold a key and click `grey`. Release the key when **HOLD** appears. Click grey again with all keys up to stop.
 
 ![Loop in Synth, with Hold off](pictures/loop.png)
+
+## Watch the three parts
+
+On **Loop**, press `T2` for the roll. Each row shows one part. In Synth, higher marks mean higher notes. In Drum, taller bars mean stronger hits.
+
+![Synth roll with three parts](pictures/roll.png)
+
+Click `grey` for Hold in either view. Press `T2` again for the Loop knobs. From another page, press `T2` once to open Loop.
 
 ## Synth · Make a melody
 
@@ -52,7 +60,7 @@ Hold a key to play. On `T3`, **Expression** controls how each hit changes. Choos
 
 ## Repeat a pattern
 
-On `T2`, click `ochre` to set Déjà Vu to **50**. Turn `grey` to **8** for eight steps.
+On **Loop**, click `ochre` to set Déjà Vu to **50**. Turn `grey` to **8** for eight steps.
 
 - Turn `blue` to **On** to repeat the rhythm.
 - Turn `orange` to **On** to repeat the melody or drum accents.
@@ -80,10 +88,10 @@ To load, choose the same sound or kit. In Dice, hold `shift`, turn `ochre` to yo
 | Key | Press | With Shift |
 |---|---|---|
 | T1 | Rhythm | Timing |
-| T2 | Loop | Memory |
+| T2 | Loop and roll | Memory |
 | T3 | Melody or Expression | Input |
 | T4 | Motion | Routing |
 
 Release Shift after opening a page. While you hold it, the knobs are shortcuts. **Shift + click ochre** always loads a pattern from the main playing pages.
 
-[Full manual](https://github.com/klaut/dice/blob/main/Dice.pdf) · [Marbles control map](https://github.com/klaut/dice/blob/main/docs/Marbles.md) · [Four playable examples](https://github.com/klaut/dice/releases/download/v19-beta/Dice-Patches.html)
+[Full manual](https://github.com/klaut/dice/blob/main/Dice.pdf) · [Marbles control map](https://github.com/klaut/dice/blob/main/docs/Marbles.md) · [Four playable examples](https://github.com/klaut/dice/releases/download/v20-beta/Dice-Patches.html)

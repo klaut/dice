@@ -1,6 +1,15 @@
 {
   "changes": [
     {
+      "version": 20,
+      "date": "2026-12-16",
+      "items": [
+        "On Loop, press T2 to see what each part plays. Press T2 again for the knobs.",
+        "In Synth, the roll shows pitch and note length. In Drum, taller bars show stronger hits.",
+        "Click grey for Hold in either view. Load a pattern with Shift and an ochre click to stay on the roll."
+      ]
+    },
+    {
       "version": 19,
       "date": "2026-12-16",
       "items": [

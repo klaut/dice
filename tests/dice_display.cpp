@@ -269,6 +269,38 @@ void measure() {
             if(job || !latch || !wasPlaying || message!=Recalled) ++quick[3];
         }
         supplyPattern=false;
+        // A rolling history and two separately retained screens. Include
+        // the wrap, all three parts, hands-free playback and continuous Y.
+        frame.frame.shift=0;
+        screen(LoopPage);
+        pageKey(LoopPage,false);
+        unsigned *stats=results+128+kit*8;
+        for (int i=0;i<3;++i) {
+            auto &r=song().p.out[i];
+            r.level=80;
+            if (kit) {r.pad=i; r.expression()=Accent;}
+            else r.sound=Current;
+        }
+        song().p.rate=8;
+        for (int n=0;n<1024;++n) {
+            for(int j=0;j<3;++j) tick(&b);
+            frame.picture=n&1;
+            frame.held=n>=2 && hold && n!=516;
+            frame.frame.canvas=lcd[n&1];
+            frame.frame.ms+=16;
+            hold=0;
+            unsigned start=stamp();
+            draw(&frame.frame);
+            unsigned cycles=stamp()-start;
+            if (!rollOpen || !latch || !wasPlaying) ++stats[4];
+            if (!frame.held) {
+                if (cycles>stats[0]) stats[0]=cycles;
+            } else {
+                stats[1]+=cycles;
+                if (cycles>stats[2]) stats[2]=cycles;
+                ++stats[3];
+            }
+        }
     }
 }
 }

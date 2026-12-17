@@ -113,3 +113,10 @@ for i, label in enumerate(["Synth", "Drum"]):
     press, high, total, bad = struct.unpack_from("<4I", data, (120 + i * 4) * 4)
     print(f"{label:10} {press:10} {high:13} {total//32:13}")
     assert not bad and 0 < total // 32 <= high and press > 0, (label, bad)
+
+print("Roll, 3 parts + HOLD + Y    full   retained mean   retained peak")
+for i, name in enumerate(("Synth", "Drum")):
+    full,total,peak,count,bad = struct.unpack_from("<5I",data,(128+8*i)*4)
+    assert not bad and count == 1021 and 0 < total//count <= peak
+    assert full < 680000 and total//count < 50000 and peak < 125000, (name,full,total//count,peak)
+    print(f"{name:22} {full:10} {total//count:12} {peak:14}")

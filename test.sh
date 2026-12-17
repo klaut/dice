@@ -40,6 +40,8 @@ for example in range rain seven five tide; do
     build/dice-test --session "$example"
 done
 build/dice-test --views
+build/dice-test --roll-synth
+build/dice-test --roll-kit
 build/dice-test --panel
 build/dice-test --first-loop
 build/dice-test --keys

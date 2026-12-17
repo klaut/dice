@@ -212,10 +212,10 @@ static void val(void *c, int k, const char *label, int n, const char *press = nu
     format(str, n, sign);
     dial(c, k, label, str, press);
 }
-static void tabs(void *c, int active, bool shift) {
+static void tabs(void *c, int active, bool shift, bool trace = false) {
     for (int i = 0; i < 4; ++i) {
         int mid = 60 + 120 * i;
-        const char *label = !shift && i == 2 && instrument ? "Expression" : titles[i + (shift ? 4 : 0)];
+        const char *label = trace && i == LoopPage ? "Roll" : !shift && i == 2 && instrument ? "Expression" : titles[i + (shift ? 4 : 0)];
         center(c, mid, 151, label, active == i ? white : muted, 2);
         if (active == i)
             box(c, mid - 38, 147, 76, 2, shift ? ochre : white);
@@ -876,11 +876,175 @@ struct Picture {
     int live, change;
 };
 static Picture pictures[2];
+// One 32-bit word per six ticks. Three values (zero = rest) and three
+// attack flags. Only this frame callback owns the 128-column history.
+struct RollTrace {
+    unsigned marks[128], count, epoch, generation, read, next, until[3], origin[3], live;
+};
+static RollTrace roll;
+static void updateRoll() {
+    unsigned epoch = trace.epoch, now = trace.time;
+    if (trace.epoch != epoch) return; // A restart interrupted this frame.
+    if (roll.epoch != epoch) {
+        roll.epoch = epoch;
+        ++roll.generation;
+        roll.read = roll.count = roll.next = roll.live = 0;
+        for (auto &pitch : roll.origin) pitch = 0;
+    }
+    // The screen may be hidden for several beats. Skip only the missing
+    // columns, preserving earlier marks and the position within the beat.
+    if (now - roll.read > RollInput::capacity) {
+        roll.read = now - RollInput::capacity;
+        unsigned first = roll.read / 6;
+        if (first >= roll.count + 128) {
+            for (auto &word : roll.marks) word = 0;
+            for (auto &pitch : roll.origin) pitch = 0;
+        } else {
+            for (unsigned j = roll.count; j < first; ++j) roll.marks[j & 127] = 0;
+        }
+        roll.live = 0;
+        if (first >= roll.count) {
+            roll.count = first;
+            roll.next = roll.read;
+        }
+    }
+    bool kit = instrument;
+    while (roll.read != now) {
+        unsigned tick = roll.read++;
+        unsigned data = trace.pending[tick & (RollInput::capacity - 1)];
+        // The clock may have wrapped the ring while drawing was preempted.
+        if (trace.time - tick > RollInput::capacity) data = 0;
+        bool begin = tick == roll.next;
+        if (begin) roll.next = ++roll.count * 6;
+        unsigned &word = roll.marks[(roll.count - 1) & 127];
+        if (kit) {
+            // Drum lamps last twelve ticks. Keep the attack in history
+            // even if the light goes out partway through a column.
+            if (data || roll.live) {
+                for (int i = 0; i < 3; ++i) {
+                    unsigned mask = 255u << (8 * i);
+                    if (data & mask) {
+                        roll.until[i] = tick + 12;
+                        roll.live = (roll.live & ~mask) | (data & mask);
+                    } else if ((roll.live & mask) && tick == roll.until[i]) {
+                        roll.live &= ~mask;
+                    }
+                }
+            }
+            if (!begin && !data) continue;
+            data = roll.live;
+        } else {
+            roll.live = data & 0xffffffu;
+            // A release changes the name immediately. The note already
+            // drawn in this column stays in the history.
+            if (!begin && !(data & 0x07000000u)) continue;
+            if (data) {
+                for (int i = 0; i < 3; ++i)
+                    if (!roll.origin[i]) roll.origin[i] = (data >> (8 * i)) & 255;
+            }
+        }
+        if (begin) {
+            word = data;
+        } else {
+            unsigned marks = word;
+            for (int i = 0; i < 3; ++i) {
+                unsigned mask = 255u << (8 * i);
+                if (data & mask) marks = (marks & ~mask) | (data & mask);
+            }
+            word = marks | (data & 0x07000000u);
+        }
+    }
+}
+
+// The two retained canvases can be several ticks apart. Repair the old
+// cursor column as well as the new ones, including across the wrap.
+static constexpr unsigned rollInk[3] = {blue, ochre, orange};
+static void rollColumn(void *c, unsigned n, unsigned marks, bool kit, bool repair) {
+    int x = 90 + int(n * 5 / 2), width = 2 + (n & 1);
+    if (repair)
+        box(c, x, 29, width, 113, 0);
+    if (!(n & 15))
+        box(c, x, 29, 1, 113, (n & 63) ? dark : OP1F_COLOUR(70, 82, 88));
+    for (int i = 0; i < 3; ++i) {
+        int v = (marks >> (8 * i)) & 255;
+        if (!v) continue;
+        int y = 29 + 38 * i;
+        if (kit) {
+            int height = 4 + (v * 29 >> 7);
+            box(c, x, y + 35 - height, width, height, rollInk[i]);
+        } else {
+            int dy = limit((v - int(roll.origin[i])) * 3 / 4, -15, 15);
+            int gap = (marks >> (24 + i)) & 1;
+            box(c, x + gap, y + 16 - dy, width - gap, 5, rollInk[i]);
+        }
+    }
+}
+static void rollReading(void *c, int i, int v, bool kit) {
+    int y = 39 + 38 * i;
+    if (kit) {
+        box(c, 442, y + 2, 12, 12, v ? rollInk[i] : dark);
+        return;
+    }
+    if (!v) {
+        box(c, 444, y + 7, 8, 2, muted);
+        return;
+    }
+    int pitch = v - 1, octave = -1;
+    while (pitch >= 12) { pitch -= 12; ++octave; }
+    const char *name = notes[pitch];
+    char label[6] = {};
+    int k = 0;
+    while (*name) label[k++] = *name++;
+    if (octave < 0) label[k++] = '-';
+    label[k] = '0' + ab(octave);
+    center(c, 448, y, label, rollInk[i], 2);
+}
+static __attribute__((noinline)) void paintRoll(void *c, Picture &old, const Patch &p, bool held) {
+    const unsigned id = 0x8000003eu | unsigned(p.drums());
+    unsigned epoch = roll.generation, count = roll.count;
+    unsigned current = count ? roll.marks[(count - 1) & 127] : 0;
+    unsigned flags = (warningFrames ? warning : 0) | (unsigned(message) << 4) |
+                     (unsigned(latch) << 16) | (unsigned(wasPlaying) << 17) |
+                     (unsigned(job) << 18) | (unsigned(damaged) << 22);
+    bool kit = p.drums();
+    unsigned advance = count - old.progress;
+    bool full = !held || old.ui != id || old.bank != epoch || advance >= 128;
+    if (full) {
+        if (held) box(c, 0, 0, 480, 170, 0);
+        for (int i = 0; i < 3; ++i)
+            textAt(c, 6, 39 + 38 * i, partNames[i], rollInk[i]);
+        tabs(c, LoopPage, false, true);
+    }
+    if (full || flags != old.flags) {
+        if (!full) box(c, 0, 0, 480, 28, 0);
+        head(c, LoopPage, p, false);
+    }
+    if (full || advance || current != unsigned(old.change)) {
+        unsigned first = full ? 0 : old.progress ? old.progress - 1 : 0;
+        unsigned end = full ? 128 : count;
+        for (unsigned j = first; j < end; ++j) {
+            unsigned col = j & 127;
+            unsigned word = col >= count ? 0 : col == ((count - 1) & 127) ? current : roll.marks[col];
+            if (!full || word || !(col & 15))
+                rollColumn(c, col, word, kit, !full);
+        }
+        if (count) box(c, 89 + int((((count - 1) & 127) + 1) * 5 / 2), 29, 1, 113, white);
+    }
+    unsigned reading = wasPlaying ? roll.live : 0;
+    for (int i = 0; i < 3; ++i) {
+        int shift = i * 8;
+        if (!full && !(((reading ^ unsigned(old.live)) >> shift) & 255)) continue;
+        if (!full && !kit) box(c, 417, 38 + 38 * i, 62, 19, 0);
+        rollReading(c, i, (reading >> shift) & 255, kit);
+    }
+    old = {viewGeneration, id, flags, epoch, count, int(reading), int(current)};
+}
 static void loadKnob(void *c, int number) {
     rotary(c, 1, "Load", number + 1, false, hundreds(686 * number + 50));
 }
 static void paintPage(const Op1fFrame *f) {
     void *c = f->canvas;
+    updateRoll();
     bool held = op1f_frame_held(f) != 0;
     op1f_page_hold(&CARD, 0);
     Picture &old = pictures[op1f_frame_picture(f) & 1];
@@ -891,6 +1055,10 @@ static void paintPage(const Op1fFrame *f) {
     bool off = shown & OP1F_SHOWN_OFF;
     const Song &s = song();
     const Patch &p = s.p;
+    if (view == LoopPage && rollOpen && !shift && !off) {
+        paintRoll(c, old, p, held);
+        return;
+    }
     bool list = pickerFrames && !shift && !edit && !warningFrames && !job;
     int choice = list ? pickerKnob : -1;
     bool ask = !shift && !job &&

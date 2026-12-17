@@ -1,4 +1,4 @@
-# Build Dice v19
+# Build Dice v20
 
 The root file `dice.pack` is ready to install. If you only want to play, use the [quick start](manual.md).
 
@@ -22,5 +22,7 @@ node tests/catalog.mjs
 `python3 build.py` generates the Marbles tables and builds the sequencer and its Send layer into one file under `build/`. The test script checks the result against the release, exercises the card under address and undefined behaviour sanitizers, and runs the Marbles reference tests. The browser catalog test reads local files by default.
 
 For optional timing measurements, pass the Blackfin simulator executable to `python3 tests/dice_cpu.py --steps /path/to/run`. The same script without `--steps` tests ordinary playback. The measurements cover the sequencer only.
+
+To test the roll on its own, run `build/dice-test --roll-synth` and `build/dice-test --roll-kit` after `./test.sh`. The tests compare each screen update with a full redraw.
 
 The instrument runs at the Field's 96 ticks per beat. Shared Steps changes how X applies the Steps setting in Random. The high half of the saved Lengths word stores the switch. Older patterns have zero there and use Original Steps. Pattern size remains 896 bytes. Save Shared patterns in separate memories if you intend to return to v18.

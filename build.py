@@ -83,7 +83,7 @@ static const struct Knob {{const char* label; int top, start;}} knobs[] = {{{spe
 ''')
     data = {
         "name": name,
-        "version": 19,
+        "version": 20,
         "interface": 1,
         "build": "build_mi_" + name,
         "sources": [str(src), str(asm)],

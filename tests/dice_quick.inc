@@ -55,6 +55,10 @@ static void quickRecall(bool drum) {
     int movements=0;
     for (int n=0;n<64;++n) {
         if (n) rawTurn(1,(n&1)?1:-1,true);
+        // Alternate quick loads from both T2 views while Y and Hold run.
+        bool fromRoll = n & 1;
+        if(rollOpen!=fromRoll) tab(2);
+        assert(pageId==LoopPage && rollOpen==fromRoll);
         int target=n&1, before=patternReads;
         button(55,true); page(nullptr,true);
         assert(job==Recall && slot==target && patternReads==before+1);
@@ -66,6 +70,9 @@ static void quickRecall(bool drum) {
             movements+=y!=song().eg.volt[3].value;
         }
         assert(!job && latch && !top && wasPlaying && song().p.depth==(target?25:50));
+        assert(rollOpen==fromRoll);
+        page();
+        assert(roll.read==trace.time && roll.count==(trace.time+5)/6);
         if (!drum) assert(keyPool.count==3);
         assert(!joins && !joined && disk==originals);
     }

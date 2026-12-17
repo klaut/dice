@@ -1657,12 +1657,17 @@ static void liveControls(bool kit=false) {
 #include "dice_playback.inc"
 #include "dice_quick.inc"
 #include "dice_steps.inc"
+#include "dice_roll.inc"
 int main(int argc, char **argv) {
     Op1fFrame hidden{40};
     draw(&hidden);
     assert(!reads && !joins && !booted);
     visible(0, 1);
     run_event(0, 1);
+    if (argc == 2 && (!std::strcmp(argv[1], "--roll-kit") || !std::strcmp(argv[1], "--roll-synth"))) {
+        rollTest(!std::strcmp(argv[1], "--roll-kit"));
+        return 0;
+    }
     if (argc == 2 && !std::strcmp(argv[1], "--steps")) {
         stepModes();
         return 0;

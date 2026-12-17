@@ -85,6 +85,7 @@ static volatile unsigned viewGeneration;
 static int pickerKnob = -1, pickerFrames;
 static void closeList() { pickerKnob = -1; pickerFrames = 0; }
 static volatile int pageId = LoopPage, job;
+static volatile bool rollOpen, recallRoll;
 // The input callback may cancel and request another file while the frame
 // reads the first. A song tick changes revision, so use a separate serial.
 static volatile unsigned loadSerial;
@@ -212,6 +213,7 @@ static __attribute__((noinline)) void screen(int n) {
     if (n != RhythmPage || pageId != RhythmPage)
         preview = 0;
     ++viewGeneration;
+    rollOpen = false;
     pageId = n;
     confirm = false;
     assignPad = false;
@@ -599,13 +601,14 @@ static void rotate(int knobIndex, int d, bool shift) {
         break;
     }
 }
-static void doMemory() {
+static void doMemory(bool fromRoll = false) {
     if (command == Select) {
         if ((checkedSlots & (1u << slot)) && !(available & (1u << slot))) {
             notify(Missing);
             return;
         }
         ++loadSerial;
+        recallRoll = fromRoll;
         job = ReadPattern;
     } else if (command == Store) {
         if ((available & (1u << slot)) && !confirm) {
@@ -677,9 +680,10 @@ static void click(int i, bool shift) {
     if (shift && i == 1) {
         // Use the same deferred read and next-pulse swap as Memory → Load.
         // Ignore the last Memory action, even on a pending overwrite prompt.
+        bool fromRoll = rollOpen;
         screen(MemoryPage);
         command = Select;
-        doMemory();
+        doMemory(fromRoll);
         return;
     }
     if (shift && p.drums()) {
@@ -853,8 +857,12 @@ static void pageKey(int i, bool shift) {
         screen(pageId == i + 4 ? i : i + 4);
         if (i == 3)
             preview = 0;
-    } else
+    } else {
+        // T2 always returns from another page to the normal Loop controls.
+        bool showRoll = i == LoopPage && pageId == LoopPage && !rollOpen;
         screen(i);
+        rollOpen = showRoll;
+    }
 }
 static bool selectHost(unsigned host);
 static void releaseKeys() {
@@ -896,6 +904,14 @@ extern "C" int knob(const Op1fInput *e) {
     if (place > 1 || place != instrument)
         return 0;
     unsigned was = op1f_mask();
+    // Keep the Loop mappings. Bring back their labels before changing one.
+    // HOLD has its own indicator on the roll, so grey can stay here.
+    if (rollOpen && !shift && ((turn && (e->turn >> 10)) ||
+        (clicked && e->key != click0 + 2) ||
+        (press && timedSwitch(e->key - press0)))) {
+        rollOpen = false;
+        ++viewGeneration;
+    }
     if (press) {
         int i = e->key - press0;
         // A turn may have suppressed the previous click. A new physical
@@ -1064,6 +1080,21 @@ struct Active {
 };
 static Active voices[3];
 static unsigned char gates[3];
+
+// The clock publishes all three lanes in one aligned store. A byte per
+// lane holds MIDI note + 1 (including sustained notes) or drum velocity.
+// The top byte identifies new synth attacks, including retriggers.
+struct RollInput {
+    enum { capacity = 64 };
+    volatile unsigned pending[capacity];
+    volatile unsigned time, epoch;
+    void reset() {
+        time = 0;
+        ++epoch;
+    }
+};
+static RollInput trace;
+
 static volatile bool extrasEnded;
 static int soundingOn(int i, const Patch &p) {
     if (p.drums()) {
@@ -1249,7 +1280,8 @@ static __attribute__((noinline)) int guardChord(const Patch &p, unsigned load) {
 #ifdef __bfin__
 __attribute__((optimize("unroll-loops")))
 #endif
-static void sound(Patch &p, FrameEvents &e) {
+static unsigned sound(Patch &p, FrameEvents &e) {
+    unsigned hits = 0;
     int movement = p.mod == CurrentPitch ? song().eg.modulation(p) : 0;
     // A lost-record overflow makes the base stop every pending/held extra.
     // Do not let those old gates suppress a new attack on the same note.
@@ -1267,12 +1299,13 @@ static void sound(Patch &p, FrameEvents &e) {
             finish(a);
         else {
             --a.left;
+            hits |= unsigned(a.note + 1) << (i * 8);
             if (a.sound == Current)
                 bendNote(a, e.pitch[i], movement);
         }
     }
     if (!e.mask)
-        return;
+        return hits;
     // The original mask has already released every retriggered gate.
     // Filter new attacks and their screen marks only, never the clocks.
     if (e.mask == 7 && info && p.out[1].sound >= Synth1) {
@@ -1334,11 +1367,13 @@ static void sound(Patch &p, FrameEvents &e) {
             a.sound = target;
             a.bend = bend;
             a.basePitch = offset * 100;
+            hits |= (unsigned(n + 1) << (i * 8)) | (1u << (24 + i));
         } else {
             e.mask &= ~(1 << i);
             warn(1);
         }
     }
+    return hits;
 }
 // A Drum hit always uses the current kit. One pad can have only one live
 // gate. Retrigger an older hit, and coalesce simultaneous hits on the same
@@ -1363,12 +1398,13 @@ static inline __attribute__((always_inline)) unsigned expirePad(Active &a, bool 
     --a.left;
     return 1u << (a.note - 53);
 }
-static __attribute__((noinline)) void drumSound(const Patch &p, FrameEvents &e) {
+static __attribute__((noinline)) unsigned drumSound(const Patch &p, FrameEvents &e) {
+    unsigned hits = 0;
     unsigned held = expirePad(voices[0], e.mask & 1);
     held |= expirePad(voices[1], e.mask & 2);
     held |= expirePad(voices[2], e.mask & 4);
     if (!e.mask)
-        return;
+        return hits;
     unsigned struck = 0;
     for (int i = 0; i < parts; ++i) {
         if (!(e.mask & (1 << i)) || (pendingOutput & StopOutput))
@@ -1398,9 +1434,11 @@ static __attribute__((noinline)) void drumSound(const Patch &p, FrameEvents &e) 
             continue;
         }
         struck |= bit;
+        hits |= unsigned(velocity) << (i * 8);
         voices[i] = {e.gate[i], n, Current, cents, 0, nullptr};
         gates[i] = 4;
     }
+    return hits;
 }
 // A save can land anywhere between two t2 pulses. Move only the clocks
 // to the next edge. Never draw a new random number or skip a loop entry.
@@ -1495,6 +1533,9 @@ static void swapSong(bool keepClock = false) {
     preview = 0;
     newGroups = restartGroups = 0;
     screen(LoopPage);
+    // Only the shortcut can originate on Roll. Ordinary loads keep
+    // returning to the Loop controls, even after a cancelled shortcut.
+    rollOpen = recallRoll;
     notify(Recalled);
     job = Idle;
 }
@@ -1528,6 +1569,7 @@ static __attribute__((noinline)) bool selectHost(unsigned host) {
         for (auto &g : gates) g = 0;
         releaseKeys();
         wasPlaying = latch = false;
+        trace.reset();
         heldVelocity = 108;
         played = song().p.root;
         preview = newGroups = idleTicks = 0;
@@ -1590,7 +1632,8 @@ extern "C" void tick(const Op1fTick *b) {
         return;
     // silence() releases the previous pattern's notes on a live swap.
     // Sample play state before that release so Hold and legato keep time.
-    const bool startKit = instrument && !wasPlaying;
+    const bool starting = !wasPlaying;
+    const bool startKit = instrument && starting;
     if (job == Recall) {
         const Song &old = song();
         bool playing = !startKit && wasPlaying && (top || latch) && !b->jumped && !old.eg.first;
@@ -1628,6 +1671,8 @@ extern "C" void tick(const Op1fTick *b) {
     idleTicks = 0;
     if (reset)
         restartGroups = 3;
+    if (starting || ((restartGroups | newGroups) & 1))
+        trace.reset();
     if (restartGroups || newGroups) {
         if (reset || (newGroups & 2))
             primeKeys = true;
@@ -1662,13 +1707,16 @@ extern "C" void tick(const Op1fTick *b) {
                       &keyPool);
     if (e.master && p.drums())
         ++drumPulses;
+    unsigned hits = 0;
     // Skip the voice pass on rests only after advancing all X/Y curves.
     if (!tuning.count || (pendingOutput & StopOutput))
         silence();
     else if (e.mask || (voices[0].left | voices[1].left | voices[2].left) || extrasEnded) {
-        if (p.drums()) drumSound(p, e);
-        else sound(p, e);
+        hits = p.drums() ? drumSound(p, e) : sound(p, e);
     }
+    unsigned time = trace.time;
+    trace.pending[time & (RollInput::capacity - 1)] = hits;
+    trace.time = time + 1;
     if (eg.overflow) {
         warn(2);
         eg.overflow = 0;

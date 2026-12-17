@@ -1,6 +1,12 @@
-# Try Dice v19 beta
+# Try Dice v20 beta
 
 Pick either Synth or Drum. You can do both if you like. See the [installation instructions](https://github.com/klaut/dice#install) and [quick start](https://github.com/klaut/dice/blob/main/manual.md).
+
+## Try the roll in Synth or Drum
+
+1. On Loop, hold a key and click **grey**. Let go of the key when **HOLD** appears.
+2. Press **T2** for the roll. Press it twice more to go back to the knobs and return to the roll. Check that the rhythm keeps going.
+3. With your fingers off the keys, click **grey** to stop. Start again and check that the previous notes clear.
 
 ## Synth · One sound, three parts
 
@@ -30,10 +36,10 @@ On **T4** click **blue** to open Send. Choose **Y**, **velocity**, **+25**, **/1
 
 For a performance reading, open **Shift + COM → T1**, select **PERFS** and click **ochre**. Click **orange** once for **NEW PEAKS** before playing. After 15 seconds, note **FREE** and any high rows. Include any running effects, tape playback or extra slots.
 
-## What we tested on the computer
+## What we tested
 
-- The v19 build and installer checks used Open Field 0.53. The installer simulated an upgrade from v18 while keeping Twine24 v16 installed.
-- All 480 combinations of source, Steps setting, X mode, X clock and Original or Shared passed. The new scale search matched v18 for all 4,095 nonempty keyboard scales, six Marbles scales and 12 weighted test scales.
-- In both instruments, HOLD and Y continued through live loads. The tests also covered missing files, cancelling during a read, releasing extra notes, and loading v18 memories.
-- In a six-rhythm test with HOLD, Y pitch and three parts on one synth, the biggest simulated sequencer tick went from 6,043 cycles in v18 to 5,609 in v19. Individual cases vary. For example, Tilt peaked at 5,121 in v18, 4,966 in v19 Original and 5,321 with Shared Steps. These figures exclude synthesis, display, storage and the Field mixer.
-- Earlier builds ran on hardware with Cherry and FM Klockspiel. The v19 pack itself still needs a hardware test.
+On an OP-1 Field running Open Field 0.53, three parts shared Twine24 in Synth and the Cherry kit in Drum. The roll returned after loading a Synth pattern with Hold on. Y kept moving on both instruments. Each fresh Drum start began on the first beat.
+
+We’d like more feedback on changing beats in Drum. Start a beat with Hold on. From the roll, hold **Shift** and click **ochre** to load another saved beat. Did the roll return? Did the new beat pick up where the last one left off?
+
+On the computer, the roll matched a full redraw across 1,288 frames per instrument. We also tested 64 pattern changes per instrument with Hold and Y on. All four example performances produced the same notes and timing as v19.

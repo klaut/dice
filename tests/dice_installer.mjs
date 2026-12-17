@@ -1,5 +1,5 @@
 // Exercise the 0.53 page's fast scan with the real Twine24 pack and a local Dice.
-// From Dice: node tests/dice_installer.mjs <twine24 repo> <v18 pack> [older SDKs...]
+// From Dice: node tests/dice_installer.mjs <twine24 repo> <v19 pack> [older SDKs...]
 // All files are local. No device, network calls or installer writes.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const [twineDir, previous, ...older] = process.argv.slice(2);
-assert(twineDir && previous, "Pass the Twine24 directory and Dice v18 file.");
+assert(twineDir && previous, "Pass the Twine24 directory and Dice v19 file.");
 const sdk = resolve(process.env.OPEN_FIELD || "vendor/open-field");
 const tool = (file) => import(pathToFileURL(resolve(sdk, "builder", file)));
 const C = await tool("catalog.mjs");
@@ -44,9 +44,9 @@ const twine = bytes(twineDir, "twine24.pack");
 const old = bytes(previous);
 const dice = bytes("build/dice.pack");
 const picked = await C.checkPickedFile(dice, os, facts.offersLevel);
-assert.ok([15, 16].includes(C.packFacts(twine).version));
-assert.ok([17, 18].includes(C.packFacts(old).version));
-assert.equal(picked.version, 19);
+assert.ok([15, 16, 17].includes(C.packFacts(twine).version));
+assert.ok([17, 18, 19].includes(C.packFacts(old).version));
+assert.equal(picked.version, 20);
 const feet = new Map();
 function entry(data) {
   const f = C.packFacts(data);

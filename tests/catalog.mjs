@@ -13,7 +13,7 @@ for(const {items} of JSON.parse(read('changes.json')).changes){
 }
 const data=read('dice.pack');
 const facts=C.checkFollowed(entry,data,base.offers_level);
-assert.equal(facts.version,19);
+assert.equal(facts.version,20);
 assert.equal(facts.level,10);
 const picked=await C.checkPickedFile(data,entry.firmware,base.offers_level);
 const get=async url=>{
@@ -28,17 +28,18 @@ const get=async url=>{
   return new Response(file);
 };
 const manual=await C.downloadManual(entry,get);
-assert.equal(manual.pictures.length,7);
+assert.equal(manual.pictures.length,8);
 for(const pic of manual.pictures)await C.downloadManualPicture(entry,pic,get);
-assert.equal(manual.cards.length,9);
+assert.equal(manual.cards.length,10);
 assert.equal(manual.cards.at(-1).title,'Where to find each page');
 assert(JSON.stringify(manual).includes('Shared Steps'));
+assert(manual.cards.some(card=>card.title==='Watch the three parts'));
 await C.downloadPicture(entry,get);
 const resolved=await C.resolveFollowed({packs:[base,entry]},entry.firmware,get);
 assert.deepEqual(resolved.problems,[]);
 const pack=resolved.data.packs.find(p=>p.id===entry.id);
 assert.equal(pack.stage,'beta');
-assert.equal(pack.version,19);
+assert.equal(pack.version,20);
 assert.equal(pack.sha256,picked.sha256);
-assert.equal(pack.notes[0].version,19);
+assert.equal(pack.notes[0].version,20);
 console.log('Dice',pack.version,pack.sha256,manual.cards.length,'cards',manual.pictures.length,'screens. Beta, icon, notes and manual passed.');
