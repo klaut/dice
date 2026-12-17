@@ -4,7 +4,7 @@
 
 **Dice is a sequencer for the OP-1 Field based on Mutable Instruments’ Marbles.** Hold a key and Dice makes a melody or a drum beat. Loop the whole pattern, or keep the rhythm and let the notes change.
 
-**[Download Dice v19 beta](https://github.com/klaut/dice/releases/download/v19-beta/dice.pack)** · [Quick start](manual.md) · [Illustrated manual](Dice.pdf)
+**[Download Dice v19 beta](https://github.com/klaut/dice/releases/download/v19-beta/dice.pack)** · [Quick start](https://klaut.github.io/dice/#start) · [Illustrated manual](Dice.pdf)
 
 ## Install
 

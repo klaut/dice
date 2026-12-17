@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dice · Mutable Fields</title>
+<meta name="description" content="A sequencer for the OP-1 Field based on Mutable Instruments’ Marbles. Hold a key to play a melody or a beat.">
+<meta property="og:title" content="Dice · Mutable Fields">
+<meta property="og:description" content="A sequencer for the OP-1 Field based on Mutable Instruments’ Marbles. Hold a key to play a melody or a beat.">
+<meta property="og:url" content="https://klaut.github.io/dice/">
+<link rel="canonical" href="https://klaut.github.io/dice/">
+<link rel="icon" href="site/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site/field.css">
+<script src="site/levels.js" defer></script>
+<script src="site/field.js" defer></script>
+</head>
+<body class="dice">
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="https://klaut.github.io/mutable-fields/"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Mutable Fields</span></a><nav aria-label="Packs"><a href="https://klaut.github.io/twine24/">Twine24</a><a href="https://klaut.github.io/dice/" aria-current="page">Dice</a><a class="git" href="https://github.com/klaut/dice">GitHub <span aria-hidden="true">↗</span></a></nav></header>
+<main id="main"><section class="hero"><div class="title"><div class="sub">Sequencer <span>v19 beta</span></div>
+ <h1>Dice</h1><p>A sequencer for the <span class="product">OP-1 Field</span> based on Mutable Instruments’ Marbles. Hold a key to play a melody or a beat.</p>
+
+ <div class="actions"><a class="primary" href="https://github.com/klaut/dice/releases/download/v19-beta/dice.pack"><span aria-hidden="true">↓</span> Download .pack</a><a class="text-link" href="#start">Quick start <span aria-hidden="true">↓</span></a></div>
+ <a class="manual" href="https://github.com/klaut/dice/blob/main/Dice.pdf">Illustrated manual <span aria-hidden="true">↗</span></a></div>
+ <div class="monitor"><div class="player"><div class="paper"><i></i><i></i><i></i><i></i><img class="screen display" src="site/rain.png" alt="Rhythm settings for After the rain" width="480" height="170"></div><div class="strip">
+ <audio controls preload="none" aria-label="Audio example" src="site/rain.mp3"></audio>
+ <button class="play" aria-label="Play After the rain"><span></span></button><div class="track"><div class="meta"><label class="pick"><select aria-label="Choose a piece"><option value="rain" selected>After the rain</option>
+<option value="seven">The eighth bar</option>
+<option value="five">Five in a row</option>
+<option value="tide">Night swim</option>
+</select></label><span class="clock"></span></div>
+ <div class="wave"><input type="range" aria-label="Playback position" min="0" max="1000" value="0" step="1"></div></div>
+ <div class="stepper"><button aria-label="Previous example" data-step="-1">←</button><button aria-label="Next example" data-step="1">→</button></div></div><p class="error" role="status"></p>
+</div><p class="hint">Four pieces sequenced by Dice and played by Twine24.</p>
+</div></section>
+<details id="install"><summary>How to install Dice<span>OP-1 Field · OS 1.7.3</span></summary>
+
+ <div class="inside"><p>Back up your work first. If you’re new to Open Field, follow the <a class="" href="https://github.com/LaP0573/open-field/blob/main/docs/guide.md">Open Field setup guide</a> before adding packs.</p>
+
+ <ol><li>Download <b>dice.pack</b> from the top of this page.</li>
+
+ <li>Connect your Field by USB. Open the <a class="" href="https://lap0573.github.io/open-field/">Open Field installer</a> and click <b>Connect</b>.</li>
+
+ <li>Under <b>Packs</b>, choose <b>Add your own</b> and select <b>dice.pack</b>.</li>
+
+ <li>Check the changes. Click <b>Send to your OP-1</b> and follow the prompts on the Field. Wait for the installer to finish.</li>
+</ol>
+
+ </div></details>
+<section class="quick" id="start"><aside><h2>Quick start</h2>
+<div class="modes" role="group" aria-label="Choose an instrument"><button aria-pressed="true" aria-controls="synth">Synth</button><button aria-pressed="false" aria-controls="drum">Drum</button></div></aside>
+
+ <div><div id="synth" class="guide"><h3 class="fallback">Synth</h3>
+<ol class="steps"><li><div class="step"><span class="num">01</span><div><h3>Choose a synth</h3>
+<p>Press <b>Synth</b>. Choose a sound you like.</p>
+<p>Press <b>Shift + Sequencer</b>. Turn <b class="knob k0">blue</b> to <b>dice</b> and press <b>Sequencer</b> to switch it on.</p>
+</div></div></li>
+<li><div class="step"><span class="num">02</span><div><h3>Play a melody</h3>
+<p>Hold a key to play. Let go to stop.</p>
+<p>Press <b>T3</b>. Click <b class="knob k0">blue</b>, turn it to pick a scale and click again. Turn <b class="knob k2">grey</b> to <b>75</b> to keep the notes in the scale. Set <b class="knob k3">orange</b> to <b>2</b> octaves.</p>
+</div></div><img class="screen" src="screens/dice-first-melody.png" width="480" height="170" alt="Melody with Steps at 75 and a range of two octaves" loading="lazy"></li>
+<li><div class="step"><span class="num">03</span><div><h3>Play hands-free</h3>
+<p>Hold a key, press <b>T2</b> and click <b class="knob k2">grey</b>. Let go when <b>HOLD</b> appears. To stop, release all keys and click <b class="knob k2">grey</b> on T2 again.</p>
+</div></div></li>
+<li><div class="step"><span class="num">04</span><div><h3>Loop a pattern</h3>
+<p>On <b>T2</b>, turn <b class="knob k2">grey</b> to set the loop length. Click <b class="knob k1">ochre</b> to set <b>Déjà Vu</b> to <b>50</b>.</p>
+<p>Turn <b class="knob k0">blue</b> to <b>On</b> to repeat the rhythm. Turn <b class="knob k3">orange</b> to <b>On</b> to repeat the notes too.</p>
+</div></div><img class="screen" src="screens/dice-first-repeat.png" width="480" height="170" alt="Synth loop with both switches on" loading="lazy"></li>
+</ol>
+</div><div id="drum" class="guide"><h3 class="fallback">Drum</h3>
+<ol class="steps"><li><div class="step"><span class="num">01</span><div><h3>Choose a kit</h3>
+<p>Press <b>Drum</b>. Pick a kit. Tap the keys to find a kick, hi-hat and snare.</p>
+<p>Press <b>Shift + Sequencer</b>. Turn <b class="knob k0">blue</b> to <b>dice</b> and press <b>Sequencer</b> to switch it on.</p>
+</div></div></li>
+<li><div class="step"><span class="num">02</span><div><h3>Assign your drums</h3>
+<p>Press <b>Shift + T4</b> for Routing. Release Shift.</p>
+<p>Turn <b class="knob k0">blue</b> to <b>Main</b> and <b class="knob k1">ochre</b> to <b>Accent</b>. Click <b class="knob k2">grey</b> and tap the kick key. Repeat for <b>Pulse</b> with the hi-hat and <b>Answer</b> with the snare.</p>
+</div></div><img class="screen" src="screens/dice-kit-play-assign.png" width="480" height="170" alt="Drum routing for three keys on one kit" loading="lazy"></li>
+<li><div class="step"><span class="num">03</span><div><h3>Keep the beat going</h3>
+<p>Hold a key, press <b>T2</b> and click <b class="knob k2">grey</b>. Let go when <b>HOLD</b> appears. To stop, release all keys and click <b class="knob k2">grey</b> on T2 again.</p>
+<p>Each time you start again, the beat begins on step 1.</p>
+</div></div></li>
+<li><div class="step"><span class="num">04</span><div><h3>Loop a pattern</h3>
+<p>On <b>T2</b>, turn <b class="knob k2">grey</b> to set the loop length. Click <b class="knob k1">ochre</b> to set <b>Déjà Vu</b> to <b>50</b>.</p>
+<p>Turn <b class="knob k0">blue</b> to <b>On</b> to repeat the rhythm. Turn <b class="knob k3">orange</b> to <b>On</b> to repeat the accents too.</p>
+</div></div><img class="screen" src="screens/dice-kit-play-repeat.png" width="480" height="170" alt="Drum loop with both switches on" loading="lazy"></li>
+</ol>
+</div></div></section>
+
+ <details><summary>Save and load a pattern</summary>
+<div class="inside">
+ <p>Press <b>Shift + T2</b> for Memory. Release Shift. Turn <b class="knob k0">blue</b> to an <b>Empty</b> number and <b class="knob k1">ochre</b> to <b>save</b>. Click <b class="knob k3">orange</b> once. Check for <b>Saved to</b> and the number.</p>
+
+ <p>To load, select the same sound or kit. In Dice, hold <b>Shift</b>, turn <b class="knob k1">ochre</b> to your number and click <b class="knob k1">ochre</b> once. Release Shift. Loading replaces unsaved changes.</p>
+
+ <p>Synth and Drum each have eight memories. If you load a beat while it’s playing, Dice keeps your place.</p>
+</div></details>
+<section class="links"><h2>More about Dice</h2>
+<div><a class="" href="https://github.com/klaut/dice/blob/main/Dice.pdf">Illustrated manual <span aria-hidden="true">↗</span></a><a class="" href="https://github.com/klaut/dice/blob/main/docs/Marbles.md">Marbles control map <span aria-hidden="true">↗</span></a><a class="" href="https://github.com/klaut/dice/releases/download/v19-beta/Dice-v19-beta.zip">Pack and offline guides <span aria-hidden="true">↗</span></a><a class="" href="https://github.com/klaut/dice/issues">Report a problem <span aria-hidden="true">↗</span></a></div></section>
+</main>
+<footer><div><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> <span>By <a class="" href="https://github.com/klaut">klaut</a> · Based on the work of <a class="" href="https://github.com/pichenettes/eurorack">Emilie Gillet</a>.</span></div><p>Independent of Mutable Instruments and teenage engineering.  <a class="" href="https://github.com/klaut/dice">GitHub <span aria-hidden="true">↗</span></a></p>
+</footer>
+
+</body>
+</html>
