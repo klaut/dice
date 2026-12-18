@@ -369,7 +369,7 @@ Now change only **Answer** to **Accent**. Think of it as patching X3 to the snar
 
 **Playing a kit?** Use the [Drum buttons](#drum-buttons). **Playing a synth?** Use the [Synth buttons](#synth-buttons). Press **T2** if you’re unsure. **KIT** and **X Hits** mean Drum. **X Melody** means Synth.
 
-The four buttons under the display change jobs when Dice is on screen. Hold **Shift**, tap the button you want, then release Shift. Tap the same button without Shift to return. The underline shows which page is open. A down arrow shows what a knob click does. When you turn a knob, the highlighted choice takes effect straight away.
+The four buttons under the display change jobs when Dice is on screen. Hold **Shift**, tap the button you want, then release Shift. Tap the same button without Shift to return. On **Rhythm** and **Loop**, look for **T1** or **T2** at the top left. Turn a knob to see its value briefly. On pages with tabs, the underline marks the current page. A down arrow shows what a knob click does. When you turn a knob, the highlighted choice takes effect straight away.
 
 ### Drum buttons
 
@@ -451,11 +451,15 @@ With **Random** selected, click **ochre** on Input until the top line reads **Or
 
 **Drum at startup** · Orange reads **Beat** while a preset beat is active.
 
-![Drum Rhythm with KIT, Backbeat and Beat 1](screens/dice-kit-rhythm.png)
+![The three parts of Backbeat](../pictures/play-beat.png)
+
+Read Backbeat from left to right. Each column is one step. The blue row shows Main, the grey row shows Pulse and the ochre row shows Answer. A lit block marks a hit.
 
 **Synth at startup** · Orange reads **Mode** when you’re using one of the six Marbles rhythms.
 
-![Rhythm starts with Coin toss, Rate 1/4, Bias 50 and Jitter 0](screens/dice-default-rhythm.png)
+![Coin toss in Synth](../pictures/play-coin.png)
+
+In Coin toss, turn **ochre** to move the dot towards Main or Answer. **Grey** moves the timing marks across the top. The lights beside **t1**, **t2** and **t3** flash on each trigger.
 
 | Knob | Turn | Click |
 |---|---|---|
@@ -554,11 +558,15 @@ These are original Dice rhythms inspired by the density control on Grids. They r
 
 **Drum** · **X Hits** repeats the accents, tuning or pad choices. A **Fixed** part ignores X. A preset beat like Backbeat already repeats its rhythm.
 
-![Drum Loop with the rhythm and X Hits repeating](screens/dice-kit-play-repeat.png)
+![Drum Loop with the rhythm and X Hits repeating](../pictures/play-repeat.png)
 
 **Synth** · **X Melody** repeats the pitches each part chooses.
 
-![The two switches on Loop surround Déjà Vu and Length](screens/dice-panel-loop.png)
+![An eight-step loop in Synth](../pictures/play-loop.png)
+
+Count the dots to see the length. When the rhythm repeats, the white dot marks the current step. It can jump when Déjà Vu shuffles the loop.
+
+The left symbol follows the rhythm. The right one follows the melody or the drum hits. A broken link means **Off**, a joined link means **On** and a padlock means **Locked**.
 
 **Play hands-free.** Hold a piano key, click **grey** and release the key when **HOLD** appears in grey. To stop, release all keys and click **grey** again on T2. Turning grey changes Length.
 

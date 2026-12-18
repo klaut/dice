@@ -110,6 +110,12 @@ static int heldVelocity = 108, played = 60;
 static unsigned restartGroups, newGroups;
 static int extraFailures;
 static volatile unsigned frameMs;
+// The most recent manual change, separate from playback or automation.
+static volatile unsigned touchedAt, touched;
+static inline void touchKnob(int k, bool alt) {
+    touchedAt = frameMs;
+    touched = 1 + k + 4 * int(alt);
+}
 // The host sends key-up to the page that took key-down. Cancel outstanding
 // gestures when the page changes so that a late release cannot edit a new patch.
 // On Loop the two holds may overlap. Keep the physical knob bits separate
@@ -214,6 +220,7 @@ static __attribute__((noinline)) void screen(int n) {
         preview = 0;
     ++viewGeneration;
     rollOpen = false;
+    touched = 0;
     pageId = n;
     confirm = false;
     assignPad = false;
@@ -418,6 +425,8 @@ static void rotate(int knobIndex, int d, bool shift) {
         }
         return;
     }
+    if (pageId <= LoopPage)
+        touchKnob(knobIndex, modeHeld);
     if (modeHeld && (knobIndex == 1 || knobIndex == 2)) {
         int &v = knobIndex == 1 ? p.width : p.variation;
         v = pct(v + d);
@@ -703,6 +712,8 @@ static void click(int i, bool shift) {
             startEdit(scaleAction);
         return;
     }
+    if ((pageId == LoopPage && i == 1) || (pageId == RhythmPage && (i == 1 || i == 2)))
+        touchKnob(i, false);
     if (pageId == LoopPage) {
         if (i == 1)
             p.deja = 50;
@@ -904,6 +915,8 @@ extern "C" int knob(const Op1fInput *e) {
     if (place > 1 || place != instrument)
         return 0;
     unsigned was = op1f_mask();
+    if (shift || clicked || tab || press)
+        touched = 0;
     // Keep the Loop mappings. Bring back their labels before changing one.
     // HOLD has its own indicator on the roll, so grey can stay here.
     if (rollOpen && !shift && ((turn && (e->turn >> 10)) ||

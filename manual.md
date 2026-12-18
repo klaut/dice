@@ -10,7 +10,17 @@ Dice is a three-part sequencer based on Mutable Instruments’ Marbles. Choose *
 
 Dice opens on **Loop**. To keep playing, hold a key and click `grey`. Release the key when **HOLD** appears. Click grey again with all keys up to stop.
 
-![Loop in Synth, with Hold off](pictures/loop.png)
+![Loop in Synth with both loops off](pictures/play-start.png)
+
+## Read the screen
+
+**T1** shows the rhythm. The three lights flash when Main (t1), Pulse (t2) and Answer (t3) trigger. Turn `orange` to change the rhythm.
+
+![The three pulse lights in Coin toss](pictures/play-coin.png)
+
+**T2** shows the loop. Each dot is one step. The number in the ring is the length. The white dot follows the rhythm when it repeats.
+
+Turn a knob to see its value. The picture comes back when you stop turning.
 
 ## Watch the three parts
 
@@ -65,7 +75,9 @@ On **Loop**, click `ochre` to set Déjà Vu to **50**. Turn `grey` to **8** for 
 - Turn `blue` to **On** to repeat the rhythm.
 - Turn `orange` to **On** to repeat the melody or drum accents.
 
-![An eight-step drum loop](pictures/repeat.png)
+![An eight-step drum loop](pictures/play-repeat.png)
+
+A broken link means **Off**. A joined link means **On**. A padlock means **Locked**. Hold `blue` for the rhythm or `orange` for the melody or drum hits. Let go when **Release to lock** appears.
 
 ## Add movement with Y
 

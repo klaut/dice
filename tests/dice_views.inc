@@ -446,6 +446,60 @@ static void viewTests() {
         }
         run_event(kit,0); quiet();
     }
+    // Walk the real note clock through each new view on both instruments.
+    // Every held frame is checked against a fresh paint by frame() above.
+    for (int kit : {0, 1}) {
+        state.live = kit ? 8 : 0;
+        visible(kit, 1);
+        run_event(kit, 1);
+        Patch &settings = song().p;
+        settings.rate = 8;
+        settings.freeRate = 0;
+        settings.range = 2;
+        Op1fTick t{32, unsigned(kit), 0, 0, 12000, 5208, 0, 0};
+        auto advanceView = [&](int frames) {
+            for (int i = 0; i < frames; ++i) {
+                for (int k = 0; k < 3; ++k) tick(&t);
+                frame();
+            }
+        };
+        // Every value overlay times out while the clock keeps moving.
+        for (int view : {RhythmPage, LoopPage}) {
+            screen(view);
+            frame();
+            for (int k = 0; k < 4; ++k) {
+                rawTurn(k, 1);
+                advanceView(2);
+                assert((pictures[(n-1)&1].progress >> 26) ==
+                       unsigned(view == RhythmPage && k == 3 ? 0 : k + 1));
+                advanceView(38);
+                assert((pictures[(n-1)&1].progress >> 26) == 0);
+            }
+        }
+        for (int m = 0; m < tModes + beatCount; ++m) {
+            settings.model = m < tModes ? m : (m - tModes + 1) * tModes;
+            for (int bias : {0, 50, 100}) {
+                settings.tBias = bias;
+                settings.jitter = 100 - bias;
+                screen(RhythmPage);
+                advanceView(16);
+            }
+        }
+        for (int length = 1; length <= 16; ++length) {
+            settings.model = 0;
+            settings.extended = 1;
+            settings.length = length;
+            settings.deja = (length % 3) * 50;
+            settings.follow[0] = length % 2 ? Locked : Follow;
+            settings.follow[1] = length % 3;
+            screen(LoopPage);
+            advanceView(2 * length + 4);
+            settings.follow[0] = Fresh;
+            advanceView(3);
+        }
+        run_event(kit, 0);
+        quiet();
+    }
     assert(unchanged > 600);
     std::printf("Dice panel: %u alternating screen checks, %u unchanged frames skipped, all menus, "
                 "direct solos and live knob readings passed.\n",

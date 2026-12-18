@@ -255,7 +255,10 @@ static const char *pressCaption(int view, const Patch &p) {
 }
 static void head(void *c, int view, const Patch &p, bool shift) {
     if (!shift && view <= MotionPage) {
-        icon(c, 11, 8, DiceMark, blue);
+        if (view <= LoopPage && !rollOpen)
+            textAt(c, 10, 8, view == RhythmPage ? "T1" : "T2", grey);
+        else
+            icon(c, 11, 8, DiceMark, blue);
         if (p.drums() && view != MotionPage && view != NotesPage)
             textAt(c, 42, 8, "KIT", blue);
         const char *caption = nullptr;
@@ -642,50 +645,20 @@ static void lamp(void *c, int k, const char *label, const char *word, bool on) {
     center(c, x, 65, word, on ? 0 : paper, 2);
     center(c, x, 111, label, grey, 2);
 }
-static void rhythmDials(void *c, const Patch &p) {
-    rotary(c, 1, modeHeld ? "Gate" : "Bias", modeHeld ? p.width : p.tBias);
-    rotary(c, 2, modeHeld ? "Variation" : "Jitter", modeHeld ? p.variation : p.jitter);
-}
-static void rhythmLamp(void *c, const Patch &p) {
-    char v[4];
-    number(v, p.model < tModes ? p.model + 1 : beatBank(p.model));
-    lamp(c, 3, p.model < tModes ? "Mode" : "Beat", v, true);
-}
-static void loopLamp(void *c, const Patch &p, int i) {
-    int f = p.follow[i];
-    lamp(c, 3 * i, i ? (p.drums() ? "X Hits" : "X Melody") : "t Rhythm", f == Locked ? "Lock" : locks[f], f != Fresh);
-}
-static void panel(void *c, const Patch &p, int view) {
+#include "dice_play.h"
+static void panel(void *c, const Patch &p, int view, unsigned progress) {
     if (view == RhythmPage) {
-        char rate[10] = "Rate";
-        int end = 4;
-        if (p.freeRate) {
-            rate[0] = 'B'; rate[1] = 'P'; rate[2] = 'M'; end = 3;
-        }
-        if (p.range != 1) {
-            rate[end++] = ' ';
-            const char *suffix = ranges[rangePosition(p.range)];
-            while (*suffix)
-                rate[end++] = *suffix++;
-        }
-        rate[end] = 0;
-        if (p.freeRate)
-            rotary(c, 0, rate, p.freeBpm, true,
-                   p.freeBpm <= 120 ? hundreds(24 * (p.freeBpm - 20) + 50)
-                                    : 24 + (((p.freeBpm - 120) * 546 + 2048) >> 12));
-        else
-            face(c, 0, rate, rates[p.rate], 6 * p.rate, true);
-        rhythmDials(c, p);
-        rhythmLamp(c, p);
+        if (progress >> 26) readout(c, view, p, int(progress >> 26)-1);
+        else rhythmArt(c, p, progress);
+        rhythmStrip(c, p);
     } else if (view == LoopPage) {
-        loopLamp(c, p, 0);
-        loopLamp(c, p, 1);
-        rotary(c, 1, "Deja vu", p.deja, true);
-        // Put the original graduations under the indicator. The bins
-        // for the in-between lengths are intentionally narrower.
-        static constexpr unsigned char pos[17] = {0,  0,  4,  11, 18, 24, 29, 31, 33,
-                                                  37, 40, 42, 44, 45, 46, 47, 48};
-        rotary(c, 2, "Length", p.length, false, pos[limit(p.length, 1, 16)]);
+        int focus = int(progress >> 26);
+        loopSide(c, p, 0, !focus);
+        loopSide(c, p, 1, !focus);
+        if (focus) readout(c, view, p, focus - 1);
+        else ring(c, p, progress);
+        strip(c, 1, "Deja vu", p.deja);
+        strip(c, 2, "Length", (p.length * 100) >> 4);
     } else {
         bool y = view == MotionPage;
         rotary(c, 0, "Spread", y ? p.ySpread : p.spread, true);
@@ -798,13 +771,13 @@ static void middle(void *c, const Patch &p, int view, int status, int delta) {
         break;
     }
 }
-static void controls(void *c, const Patch &p, int view) {
+static void controls(void *c, const Patch &p, int view, unsigned progress) {
     switch (view) {
     case RhythmPage:
     case LoopPage:
     case NotesPage:
     case MotionPage:
-        panel(c, p, view);
+        panel(c, p, view, progress);
         break;
     case TimingPage:
         dial(c, 0, "Clock", p.freeRate ? "Free" : "Field", "Beat");
@@ -1070,6 +1043,7 @@ static void paintPage(const Op1fFrame *f) {
     int status = state & 7;
     int change = view == SendPage && !shift && !ask && !list && !off ? sendValue(p, state) : 0;
     bool mainPanel = view <= LoopPage && !shift && !off && !list;
+    unsigned focus = mainPanel ? turnFocus(f, view) : 0;
     bool playing = wasPlaying;
     // The four performance pages have no play triangle. Only Loop has a
     // playing caption (tracked below). HOLD covers the detail-page triangle.
@@ -1098,8 +1072,13 @@ static void paintPage(const Op1fFrame *f) {
         if (view == LoopPage) {
             progress |= unsigned(playing) << 6;
             change = p.follow[0] | (p.follow[1] << 2);
-        } else
+            if (playing && p.follow[0] != Fresh && !s.eg.first &&
+                unsigned(s.eg.t.index) < unsigned(p.length))
+                progress |= unsigned(s.eg.t.index + 1) << 8;
+        } else {
             change = int(modeHeld) | (p.model << 1);
+            progress |= rhythmState(p, s.eg.rhythm, playing);
+        }
     } else if (!shift && !ask && !off && choice < 0) {
         if (view == RoutePage)
             for (int i = 0; i < 3; ++i)
@@ -1108,7 +1087,10 @@ static void paintPage(const Op1fFrame *f) {
         if (view == SendPage)
             progress = status;
     }
-    bool full = !held || gen != old.generation || ui != old.ui || flags != old.flags ||
+    // An overlay replaces the picture. Gate changes underneath need no paint.
+    if (focus)
+        progress = (progress & 255u) | (focus << 26);
+    bool full = (mainPanel && (old.progress >> 26) != focus) || !held || gen != old.generation || ui != old.ui || flags != old.flags ||
                 old.bank != bank || old.live != liveSlot;
     if (!full && progress == old.progress && change == old.change)
         return;
@@ -1120,26 +1102,47 @@ static void paintPage(const Op1fFrame *f) {
         return;
     }
     if (!full && mainPanel) {
-        // A hold crossing two seconds changes only the caption. The knob
-        // drawings change on press/release, never on the timer itself.
-        box(c, 36, 7, 374, 18, 0);
-        head(c, view, p, false);
+        // Low bits are hold prompts, upper bits are the lamps or loop
+        // marker. Keep the labels when only a note moves.
+        unsigned dirty = progress ^ old.progress;
         int changed = old.change ^ change;
-        if (view == RhythmPage) {
-            if (changed & 1) {
-                box(c, 120, 30, 240, 100, 0);
-                rhythmDials(c, p);
+        if ((dirty & 255) || changed) {
+            box(c, 36, 7, 374, 18, 0);
+            head(c, view, p, false);
+        }
+        if (focus) {
+            if (changed) {
+                box(c, 0, 26, 480, 139, 0);
+                panel(c, p, view, progress);
             }
+        } else if (view == RhythmPage) {
             if (changed >> 1) {
-                box(c, 360, 30, 120, 100, 0);
-                rhythmLamp(c, p);
-            }
-        } else {
-            for (int i = 0; i < 2; ++i)
-                if (changed & (3 << (2 * i))) {
-                    box(c, 360 * i, 30, 120, 100, 0);
-                    loopLamp(c, p, i);
+                box(c, 0, 26, 480, 96, 0);
+                rhythmArt(c, p, progress);
+            } else {
+                if (dirty >> 11) {
+                    box(c, 74, 26, 406, 96, 0);
+                    rhythmPattern(c, p, progress);
                 }
+                hitLights(c, p.model, progress, dirty);
+            }
+            if (changed) {
+                box(c, 0, 126, 480, 36, 0);
+                rhythmStrip(c, p);
+            }
+        } else if (changed) {
+            for (int i = 0; i < 2; ++i) {
+                if (!(changed & (3 << (2 * i)))) continue;
+                box(c, 38 + 360 * i, 60, 45, 33, 0);
+                box(c, 360 * i, 126, 120, 36, 0);
+                loopSide(c, p, i, true);
+            }
+            box(c, 200, 26, 80, 96, 0);
+            ring(c, p, progress);
+        } else if (dirty >> 8) {
+            unsigned was = old.progress >> 8, now = progress >> 8;
+            if (was) ringDot(c, p.length, was-1, false, ringColour(p));
+            if (now) ringDot(c, p.length, now-1, true, ringColour(p));
         }
         old.progress = progress;
         old.change = change;
@@ -1167,7 +1170,7 @@ static void paintPage(const Op1fFrame *f) {
     old.progress = progress;
     old.change = change;
     if (held && full) {
-        int bottom = keepTabs ? 147 : 170;
+        int bottom = keepTabs && !mainPanel ? 147 : 170;
         if (!off && !ask && choice >= 0) {
             // The list paints every pixel of its three bands. Only erase the margins.
             box(c, 0, 0, 480, 30, 0);
@@ -1194,7 +1197,7 @@ static void paintPage(const Op1fFrame *f) {
                                      : view & 3;
     if (full) {
         head(c, view, p, shift);
-        if (!edit && !keepTabs)
+        if (!edit && !mainPanel && !keepTabs)
             tabs(c, active, detail);
     }
     if (ask) {
@@ -1243,6 +1246,6 @@ static void paintPage(const Op1fFrame *f) {
     else
         middle(c, p, view, status, change);
     if (full)
-        controls(c, p, view);
+        controls(c, p, view, progress);
 }
 } // namespace dice
