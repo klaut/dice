@@ -150,7 +150,7 @@ static bool active[17][128];
 static void (*interruptOnStart)();
 static int starts[17], ends[17], last[17], bends;
 // Capture the velocity of actual note-ons, including retriggers without a gap.
-static int attackVelocity[128];
+static int attackVelocity[17][128];
 static unsigned kitTrace;
 static void traceWord(unsigned v) { kitTrace = (kitTrace ^ v) * 16777619u; }
 static bool expectKit;
@@ -170,7 +170,7 @@ static int on(unsigned slot, unsigned note, unsigned velocity) {
         return 0;
     active[slot][note] = true;
     if (expectKit) traceWord(0x10000u | (note << 8) | velocity);
-    attackVelocity[note] = velocity;
+    attackVelocity[slot][note] = velocity;
     starts[slot]++;
     last[slot] = note;
     if (interruptOnStart) {
@@ -1658,6 +1658,7 @@ static void liveControls(bool kit=false) {
 #include "dice_quick.inc"
 #include "dice_steps.inc"
 #include "dice_roll.inc"
+#include "dice_three.inc"
 int main(int argc, char **argv) {
     Op1fFrame hidden{40};
     draw(&hidden);
@@ -1666,6 +1667,10 @@ int main(int argc, char **argv) {
     run_event(0, 1);
     if (argc == 2 && (!std::strcmp(argv[1], "--roll-kit") || !std::strcmp(argv[1], "--roll-synth"))) {
         rollTest(!std::strcmp(argv[1], "--roll-kit"));
+        return 0;
+    }
+    if (argc == 2 && !std::strcmp(argv[1], "--three-y")) {
+        threeY();
         return 0;
     }
     if (argc == 2 && !std::strcmp(argv[1], "--steps")) {

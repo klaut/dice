@@ -1,6 +1,14 @@
 {
   "changes": [
     {
+      "version": 21,
+      "date": "2026-12-17",
+      "items": [
+        "Dice uses less CPU while three synths play. The current sound can be on any part.",
+        "If the Field is close to its limit, Dice can skip a new note on an extra slot. The other parts stay in time."
+      ]
+    },
+    {
       "version": 20,
       "date": "2026-12-16",
       "items": [

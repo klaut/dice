@@ -86,7 +86,7 @@ static void rollTest(bool kit) {
                 ++hits[lane];
                 const auto &a=voices[lane];
                 assert(a.left && (v&255)>0 && (v&255)<=128);
-                if(kit) assert((v&255)==unsigned(attackVelocity[a.note]));
+                if(kit) assert((v&255)==unsigned(attackVelocity[0][a.note]));
                 else assert((v&255)==unsigned(a.note+1));
             }
         }

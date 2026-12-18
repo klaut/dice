@@ -346,8 +346,97 @@ static void biasTests() {
                 assert(guardChord(p, oneLimit) == (separate ? 1 : 7));
                 preview = 1;
                 assert(guardChord(p, 255) == 7);
+                // Try every live slot and alias with the paired audition.
+                // Both extremes of the two-extra reserve are strict.
+                preview = 3;
+                p.out[0].sound = a;
+                assert(guardChord(p, 255 - 2*extraUnits, 5) == 5);
+                assert(guardChord(p, 256 - 2*extraUnits, 5) == (separate ? 1 : 5));
+                assert(guardChord(p, 256 - extraUnits, 5) == (separate ? 0 : 5));
+                p.out[0].sound = Current;
                 preview = 0;
             }
     }
+    // All three placements of the live synth, by slot and by Current.
+    // Check two extra attacks on their own, too (Tresillo and similar).
+    state.live = 5;
+    for (int live = 0; live < 3; ++live) {
+        for (int alias : {int(Current), Synth1 + 5}) {
+            p.out[0].sound = Synth1;
+            p.out[1].sound = Synth1 + 7;
+            p.out[2].sound = Synth1 + 2;
+            p.out[live].sound = alias;
+            int keep = 1 << live;
+            int pair = 7 ^ keep;
+            int earlier = pair & -pair;
+            assert(guardChord(p, twoLimit - 1) == 7);
+            assert(guardChord(p, twoLimit) == (keep | earlier));
+            assert(guardChord(p, oneLimit) == keep);
+            assert(guardChord(p, oneLimit, pair) == earlier);
+            assert(guardChord(p, twoLimit, pair) == pair);
+            assert(guardChord(p, 255, keep | earlier) == (keep | earlier));
+            state.room = 0;
+            assert(guardChord(p, 255) == keep);
+            assert(guardChord(p, 255, pair) == 0);
+            state.room = 1;
+        }
+    }
+    p.out[2].sound = Synth1 + 2;
+    assert(guardChord(p, threeLimit-1) == 7);
+    assert(guardChord(p, threeLimit) == 3);
+    assert(guardChord(p, 256 - 2*extraUnits) == 1);
+    p.out[0].level = 0;
+    assert(guardChord(p, 255) == 7);
+    // Route the same MIDI key to all three separate slots. Reject one
+    // burst, then restore headroom. Check real queues and roll markers.
+    p.out[0].level = 90;
+    p.out[0].sound = Synth1 + 7;
+    p.out[1].sound = Synth1 + 5;
+    p.out[2].sound = Synth1;
+    p.mod = Velocity;
+    joined = true;
+    auto send = [&](unsigned load, int mask, int expect) {
+        state.load = load;
+        FrameEvents e{};
+        e.mask = mask;
+        for (int i=0; i<3; ++i) {
+            e.gate[i] = 24;
+            e.velocity[i] = 60 + i;
+        }
+        unsigned hits = sound(p, e);
+        assert(e.mask == expect && int(hits >> 24) == expect);
+    };
+    send(0, 7, 7);
+    assert(voices[0].sound == Synth1 + 7 && voices[1].sound == Current && voices[2].sound == Synth1);
+    send(twoLimit, 7, 3);
+    assert(!voices[2].left && voices[1].left && voices[0].left);
+    send(oneLimit, 7, 2);
+    assert(!voices[2].left && voices[1].left && !voices[0].left);
+    send(0, 7, 7);
+    send(oneLimit, 5, 1);
+    assert(voices[1].left == 23 && !voices[2].left);
+
+    // T1 blue auditions Main and Answer on two extra synths. The muted
+    // live Pulse must neither bypass the reserve nor spend it.
+    tab(1);
+    for (int i=1; i<=3; ++i) { button(54); assert(preview == i); }
+    send(oneLimit, 7, 1);
+    assert(voices[0].left && !voices[1].left && !voices[2].left);
+    send(twoLimit, 7, 5);
+    send(0, 5, 5);
+    send(oneLimit, 5, 1);
+    // An unassigned Pulse or a different slot must give the same result.
+    p.out[1].sound = Off;
+    send(oneLimit, 7, 1);
+    p.out[1].sound = Synth1+5;
+    send(0, 5, 5);
+    button(54); button(54); assert(!preview);
+    state.room = 0;
+    send(255, 7, 2);
+    state.room = 1;
+    send(0, 7, 7);
+    silence();
+    quiet();
+    puts("Pressure: extra attacks recover, held notes keep time, no hanging gates.");
     puts("Pressure: all eight live slots, shared sounds, three synths, kits and solo passed.");
 }

@@ -1,13 +1,13 @@
-# Build Dice v20
+# Build Dice v21
 
-The root file `dice.pack` is ready to install. If you only want to play, use the [quick start](manual.md).
+The root file `dice.pack` is the local test build. If you only want to play, use the [quick start](manual.md).
 
-For a rebuild, use Python 3.10 or later, Git, Clang++ with C++17 and the Open Field Blackfin tools. The catalog test uses Node 22 or later. Use the released Open Field base. No device, firmware image or rebuilt base is needed.
+For a rebuild, use Python 3.10 or later, Git, Clang++ with C++17 and the Open Field Blackfin tools. The catalog test uses Node 22 or later. These instructions use Open Field 0.54 and the published base 82. No device, firmware image or rebuilt base is needed.
 
 ```sh
 mkdir -p vendor
 git clone https://github.com/LaP0573/open-field.git vendor/open-field
-git -C vendor/open-field checkout --detach fe8798b72abfe8eb54187adfa84e8b64581f657d
+git -C vendor/open-field checkout --detach 9328c93ce66992c788d198e51949fb460acd4a22
 git clone https://github.com/etcetc000/open-xy.git vendor/open-field/open-xy
 git -C vendor/open-field/open-xy checkout --detach f10f6bdc397b2766bb02ee68041687fcc478bdd1
 python3 vendor/open-field/open-xy/sdk.py toolchain fetch
@@ -19,9 +19,11 @@ git -C vendor/eurorack submodule update --init stmlib
 node tests/catalog.mjs
 ```
 
-`python3 build.py` generates the Marbles tables and builds the sequencer and its Send layer into one file under `build/`. The test script checks the result against the release, exercises the card under address and undefined behaviour sanitizers, and runs the Marbles reference tests. The browser catalog test reads local files by default.
+`python3 build.py` generates the Marbles tables and builds the sequencer and its Send layer into one file under `build/`. The test script checks the result against the root file, exercises the card under address and undefined behaviour sanitizers, and runs the Marbles reference tests. The browser catalog test reads local files by default.
 
-For optional timing measurements, pass the Blackfin simulator executable to `python3 tests/dice_cpu.py --steps /path/to/run`. The same script without `--steps` tests ordinary playback. The measurements cover the sequencer only.
+For optional timing measurements, pass the Blackfin simulator executable to `python3 tests/dice_cpu.py --steps /path/to/run`. The same script without `--steps` tests ordinary playback. Use `python3 tests/dice_cpu.py --three /path/to/run` for three synths. This checks notes, bends, gates and routing against v20. The measurements cover the sequencer only. The host test in `tests/rain.py` compares all three parts against the piano roll for After the Rain.
+
+After `sh test.sh`, run `build/dice-test --three-y` to repeat the same-note test. It sends C4 to three slots at different velocities. It checks live pattern changes with HOLD on, Y on velocity, pitch and grey, and recovery when Open Field can accept extra notes again.
 
 To test the roll on its own, run `build/dice-test --roll-synth` and `build/dice-test --roll-kit` after `./test.sh`. The tests compare each screen update with a full redraw.
 

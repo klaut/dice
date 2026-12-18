@@ -24,6 +24,10 @@ steps = "--steps" in sys.argv
 if steps:
     sys.argv.remove("--steps")
     driver = "dice_steps_cpu"
+three = "--three" in sys.argv
+if three:
+    sys.argv.remove("--three")
+    driver = "dice_three_cpu"
 asm = work / (driver + ".s")
 sp.check_call(
     [
@@ -77,6 +81,17 @@ sim = sys.argv[1] if len(sys.argv) > 1 else build.OUT / "simulator/obj/sim/bfin/
 data = sp.check_output([sim, exe])
 assert len(data) == size
 print("Simulated cycles per tick, no synthesis, display, disk or queue cost")
+if three:
+    for i,label in enumerate(("Tresillo", "Ratios", "Pitch", "PulseLive")):
+        total,peak,n,attack,a,b,c,stream=struct.unpack_from("<8I",data,40*i)
+        print(label, "avg",total//3072,"peak",peak,"attack",attack//max(1,n),
+              "between",(total-attack)//(3072-n),"notes",a,b,c,hex(stream))
+        assert min(a,b,c) and peak and stream
+        # v20 gates, pitches, bends, routes and roll markers on every tick.
+        assert stream == (0x17b21505,0x1bf3b2c5,0xb02fc675,0xbfe36605)[i]
+        if i != 1:
+            assert (a,b,c) == (24,64,16)
+    sys.exit(0)
 if steps:
     print("Rhythm Mode Steps mean peak state")
     for k in range(36):

@@ -1250,37 +1250,103 @@ static void requestOutput(unsigned action) {
     if (takeOutput(action))
         returnOutput(action);
 }
-// The host publishes room for ONE extra. Both queues can see the same
-// reading before the next audio block. Estimate a three-synth chord here.
-// On bases 76/77 256 load units = 500,000 cycles. Round up 60,000 cycles
-// per extra and 30,785 for the measured single-voice Twine24 09 peak.
-// Leave one unit for truncation. These are estimates, not a deadline guarantee.
+// Open Field advertises room for ONE extra. Simultaneous note-ons can
+// all see the same reading before the audio thread runs. For three
+// different synths use the host's 60k reserve for each extra and 31k
+// for the live note, as in the previous Current/Main layout.
+// These estimates cannot cover every engine, effect or release.
 static constexpr unsigned extraUnits = 31, leadUnits = 16;
+static constexpr unsigned threeLimit = 256 - 3 * extraUnits;
 static constexpr unsigned twoLimit = 256 - leadUnits - 2 * extraUnits;
 static constexpr unsigned oneLimit = 256 - leadUnits - extraUnits;
-static __attribute__((noinline)) int guardChord(const Patch &p, unsigned load) {
-    // The current synth and two different extra synth slots are the
-    // only layout with this cost. Do not thin shared notes, kits or solos.
-    if (preview || p.out[0].sound != Current || !p.out[0].level ||
-        p.out[1].sound == p.out[2].sound)
-        return 7;
-    for (int i = 1; i < parts; ++i) {
-        int dest = p.out[i].sound;
-        if (dest < Synth1 || dest >= Kit1 || dest - Synth1 == info->live || !p.out[i].level)
-            return 7;
+static __attribute__((noinline)) int guardChord(const Patch &p, unsigned load, int attacks = 7) {
+    if (!info || load < threeLimit)
+        return attacks;
+    // T1 can audition Main and Answer together. In that view Pulse
+    // contributes no attack, even if its clock fires on the same tick.
+    if (preview) {
+        if (preview != 3) return attacks;
+        attacks &= 5;
+        if (attacks != 5) return attacks;
     }
+    const int now = info->live;
+    if (unsigned(now) >= 8)
+        return attacks;
+    int used = 0, liveBit = 0;
+    for (int i = 0; i < parts; ++i) {
+        if (preview && i == 1) continue;
+        const Route &r = p.out[i];
+        if (!r.level || r.sound < Current || r.sound >= Kit1)
+            return attacks;
+        const int slot = r.sound == Current ? now : r.sound - Synth1;
+        if (used & (1 << slot))
+            return attacks; // shared sound
+        used |= 1 << slot;
+        if (slot == now)
+            liveBit = 1 << i;
+    }
+    // Keep the live part wherever it is routed. When only extras
+    // coincide reserve space for those attacks only, in row order.
+    const int liveAttack = attacks & liveBit;
+    int extras = attacks & ~liveBit;
+    if (!(extras & (extras - 1)))
+        return attacks;
     if (!info->room) {
         warn(3);
-        return 1;
+        return liveAttack;
     }
-    bool both = load >= oneLimit;
-    warn(both ? BothRest : AnswerRest);
-    return both ? 1 : 3;
+    int keep = liveAttack;
+    if (liveAttack) {
+        if (load < twoLimit) return attacks;
+        if (load < oneLimit) keep |= extras & -extras;
+    } else {
+        // The existing host check still applies to each individual note.
+        for (int bit = 1; bit <= 4; bit <<= 1) {
+            if (!(extras & bit)) continue;
+            load += extraUnits;
+            if (load >= 256) break;
+            keep |= bit;
+        }
+    }
+    if (keep != attacks)
+        warn(keep == 3 ? AnswerRest : keep == 1 && attacks == 7 ? BothRest : 3);
+    return keep;
 }
+static inline __attribute__((always_inline)) int synthDestination(int i, const Patch &p) {
+    if (preview) return destinationFor(i, p);
+    int target = p.out[i].sound;
+    return target >= Synth1 && info && target - Synth1 == info->live ? Current : target;
+}
+// Called only by the synth tick. Extra notes have no continuous
+// pitch queue, so only the live part needs an X or Y bend check.
+template <bool shared>
+static inline __attribute__((always_inline)) unsigned sustain(int i, const Patch &p,
+                                                              const FrameEvents &e, int movement,
+                                                              int liveRoute) {
+    Active &a = voices[i];
+    if (!a.left) return 0;
+    const Route &r = p.out[i];
+    if (a.left <= 1 || (e.mask & (1 << i)) || !r.level) {
+        finish(a);
+        return 0;
+    }
+    const int target = shared ? Current
+                     : preview ? destinationFor(i, p)
+                     : r.sound == liveRoute ? Current : r.sound;
+    if (a.sound != target || (target >= Kit1 && a.note != 53 + r.pad)) {
+        finish(a);
+        return 0;
+    }
+    --a.left;
+    if (a.sound == Current)
+        bendNote(a, e.pitch[i], movement);
+    return unsigned(a.note + 1) << (i * 8);
+}
+template <bool shared>
 #ifdef __bfin__
 __attribute__((optimize("unroll-loops")))
 #endif
-static unsigned sound(Patch &p, FrameEvents &e) {
+static unsigned playSynth(Patch &p, FrameEvents &e) {
     unsigned hits = 0;
     int movement = p.mod == CurrentPitch ? song().eg.modulation(p) : 0;
     // A lost-record overflow makes the base stop every pending/held extra.
@@ -1291,33 +1357,28 @@ static unsigned sound(Patch &p, FrameEvents &e) {
             if (a.sound >= Synth1)
                 a.left = 0;
     }
-    for (int i = 0; i < 3; ++i) {
-        Active &a = voices[i];
-        if (!a.left)
-            continue;
-        if (a.left <= 1 || (e.mask & (1 << i)) || !stillRouted(i, a, p))
-            finish(a);
-        else {
-            --a.left;
-            hits |= unsigned(a.note + 1) << (i * 8);
-            if (a.sound == Current)
-                bendNote(a, e.pitch[i], movement);
-        }
+    if (voices[0].left | voices[1].left | voices[2].left) {
+        // Use one view of the live slot for all three releases. Attacks
+        // below still check the host again before sending a new note.
+        const int liveRoute = shared || !info ? -1 : info->live + Synth1;
+        hits = sustain<shared>(0, p, e, movement, liveRoute);
+        hits |= sustain<shared>(1, p, e, movement, liveRoute);
+        hits |= sustain<shared>(2, p, e, movement, liveRoute);
     }
     if (!e.mask)
         return hits;
     // The original mask has already released every retriggered gate.
     // Filter new attacks and their screen marks only, never the clocks.
-    if (e.mask == 7 && info && p.out[1].sound >= Synth1) {
+    if (!shared && info && (e.mask & (e.mask - 1))) {
         unsigned load = info->load;
-        if (load >= twoLimit)
-            e.mask = guardChord(p, load);
+        if (load >= threeLimit)
+            e.mask = guardChord(p, load, e.mask);
     }
     for (int i = 0; i < 3; ++i) {
         if (!(e.mask & (1 << i)) || (pendingOutput & StopOutput))
             continue;
         Route &r = p.out[i];
-        int target = !preview && r.sound == Current ? Current : destinationFor(i, p);
+        const int target = shared ? Current : synthDestination(i, p);
         if (!target || !r.level)
             continue;
         // Respect the host's reserve for a new extra attack before its
@@ -1342,7 +1403,7 @@ static unsigned sound(Patch &p, FrameEvents &e) {
         // matching gates, including a longer note arriving on a later tick.
         Active *match = nullptr;
         for (auto &v : voices)
-            if (v.left && v.note == n && v.sound == target) {
+            if (v.left && v.sound == target && v.note == n) {
                 match = &v;
                 break;
             }
@@ -1374,6 +1435,11 @@ static unsigned sound(Patch &p, FrameEvents &e) {
         }
     }
     return hits;
+}
+static inline __attribute__((always_inline)) unsigned sound(Patch &p, FrameEvents &e) {
+    if (p.out[1].sound == Current && p.out[0].sound == Current && p.out[2].sound == Current && !preview)
+        return playSynth<true>(p, e);
+    return playSynth<false>(p, e);
 }
 // A Drum hit always uses the current kit. One pad can have only one live
 // gate. Retrigger an older hit, and coalesce simultaneous hits on the same

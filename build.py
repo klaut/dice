@@ -21,6 +21,9 @@ SDK_RELEASES = {
     "8d344622a32afdff0f9839d565d50fd87c120534": (81, "0.53"),
     # The updated installer and pack tools use the same released base.
     "fe8798b72abfe8eb54187adfa84e8b64581f657d": (81, "0.53"),
+    # 0.54 release and the installer with Twine24 in Synths and Dice in Beta.
+    "597f77f4b7b68a01ebd33bc182ddbd01a482eba3": (82, "0.54"),
+    "9328c93ce66992c788d198e51949fb460acd4a22": (82, "0.54"),
 }
 MI_REV = "f4cfa7697095a28d292bff758beb51deb49b5a86"
 ST_REV = "e3bd7c9cc00e4364166f9905c0509b6ffd0535ec"
@@ -83,7 +86,7 @@ static const struct Knob {{const char* label; int top, start;}} knobs[] = {{{spe
 ''')
     data = {
         "name": name,
-        "version": 20,
+        "version": 21,
         "interface": 1,
         "build": "build_mi_" + name,
         "sources": [str(src), str(asm)],

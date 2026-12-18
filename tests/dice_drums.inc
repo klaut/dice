@@ -179,15 +179,15 @@ static void drumTests() {
     button(54); assert(pageId==RoutePage);
     tab(3,true); page("kit-input"); button(54); assert(pageId==RoutePage);
     tab(2); kitKey(3,true); button(56); kitKey(3,false);
-    kitPlay(1); assert(active[0][53] && attackVelocity[53]==80);
+    kitPlay(1); assert(active[0][53] && attackVelocity[0][53]==80);
     bool hatA=false,hatB=false,soft=false,loud=false;
     for(int j=0;j<8192;j++){
         kitPlay();
-        if(active[0][53]) assert(attackVelocity[53]==80);
+        if(active[0][53]) assert(attackVelocity[0][53]==80);
         hatA |= active[0][54]; hatB |= active[0][59];
         if(active[0][57]){
-            soft |= attackVelocity[57]<80;
-            loud |= attackVelocity[57]>80;
+            soft |= attackVelocity[0][57]<80;
+            loud |= attackVelocity[0][57]>80;
         }
     }
     assert(hatA && hatB && soft && loud && !joins && !bends);
@@ -257,9 +257,9 @@ static void drumTests() {
     for(auto &o:d.out){ o.pad=23; o.expression()=Fixed; }
     FrameEvents hit{7,{32,32,32},{70,80,90},{0,0,0}};
     int prev=starts[0]; drumSound(d,hit);
-    assert(starts[0]==prev+1 && active[0][76] && attackVelocity[76]==70);
+    assert(starts[0]==prev+1 && active[0][76] && attackVelocity[0][76]==70);
     hit.mask=4; drumSound(d,hit);
-    assert(starts[0]==prev+2 && active[0][76] && attackVelocity[76]==90);
+    assert(starts[0]==prev+2 && active[0][76] && attackVelocity[0][76]==90);
     silence(); quiet();
     for (int v=-6000; v<=6000; ++v) {
         for (int range=0; range<3; ++range) for (bool tune:{true,false}) {

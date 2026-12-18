@@ -13,7 +13,7 @@ for(const {items} of JSON.parse(read('changes.json')).changes){
 }
 const data=read('dice.pack');
 const facts=C.checkFollowed(entry,data,base.offers_level);
-assert.equal(facts.version,20);
+assert.equal(facts.version,21);
 assert.equal(facts.level,10);
 const picked=await C.checkPickedFile(data,entry.firmware,base.offers_level);
 const get=async url=>{
@@ -39,7 +39,7 @@ const resolved=await C.resolveFollowed({packs:[base,entry]},entry.firmware,get);
 assert.deepEqual(resolved.problems,[]);
 const pack=resolved.data.packs.find(p=>p.id===entry.id);
 assert.equal(pack.stage,'beta');
-assert.equal(pack.version,20);
+assert.equal(pack.version,21);
 assert.equal(pack.sha256,picked.sha256);
-assert.equal(pack.notes[0].version,20);
+assert.equal(pack.notes[0].version,21);
 console.log('Dice',pack.version,pack.sha256,manual.cards.length,'cards',manual.pictures.length,'screens. Beta, icon, notes and manual passed.');

@@ -29,6 +29,7 @@ build/dice-test --switch-kit
 build/dice-test --switch-synth
 build/dice-test --quick-kit
 build/dice-test --quick-synth
+build/dice-test --three-y
 build/dice-test --steps
 build/dice-test --notice
 build/dice-test --bias
@@ -36,9 +37,10 @@ for patch in beat ratios steps round; do
     build/dice-test --patch "$patch"
 done
 python3 tools/dice_listen.py
-for example in range rain seven five tide; do
+for example in range rain rain-three seven five tide; do
     build/dice-test --session "$example"
 done
+python3 tests/rain.py
 build/dice-test --views
 build/dice-test --roll-synth
 build/dice-test --roll-kit

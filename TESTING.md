@@ -1,6 +1,17 @@
-# Try Dice v20 beta
+# Try Dice v21 locally
+
+For the three-slot test on Open Field 0.54, use **Add your own** to select the local files **dice.pack v21** and **twine24.pack v18**. Keep the installed copies in place until you send the new ones.
 
 Pick either Synth or Drum. You can do both if you like. See the [installation instructions](https://github.com/klaut/dice#install) and [quick start](https://github.com/klaut/dice/blob/main/manual.md).
+
+## Synth · Three different sounds
+
+1. Select three spare Synth slots and put a different sound in each. For three Twine24 sounds, use v18. Select the first slot again. Start with short releases and bypass effects.
+2. In Dice, press **Shift + T4** and release Shift. Turn **blue** to select each part and **ochre** to choose its sound. Set Main to **current**, Pulse to your second slot and Answer to your third.
+3. On **T4**, click **blue** for Send. Choose **Y**, **velocity** and **+34** with blue, ochre and grey. On **T2**, hold a key and click **grey** to turn HOLD on. Let go.
+4. Listen to each part. On Routing, select a row and click **ochre** to solo it. Click again to hear all three. Return to T2 and click grey to stop.
+
+If several notes start together when the Field is busy, Dice can skip a new note on an extra slot. The current part keeps playing. Shorten Pulse’s release first if its notes overlap. Take a photo of **PERFS → YOUR SOUND → PEAK** before changing sounds.
 
 ## Try the roll in Synth or Drum
 
@@ -37,6 +48,10 @@ On **T4** click **blue** to open Send. Choose **Y**, **velocity**, **+25**, **/1
 For a performance reading, open **Shift + COM → T1**, select **PERFS** and click **ochre**. Click **orange** once for **NEW PEAKS** before playing. After 15 seconds, note **FREE** and any high rows. Include any running effects, tape playback or extra slots.
 
 ## What we tested
+
+In the v21 desktop test, the three slots played all 104 notes in After the Rain. The pitch, duration and velocity of every note matched the demo. The test uses stand-ins for the Field’s note queues. A three-slot hardware test is still pending.
+
+### Version 20
 
 On an OP-1 Field running Open Field 0.53, three parts shared Twine24 in Synth and the Cherry kit in Drum. The roll returned after loading a Synth pattern with Hold on. Y kept moving on both instruments. Each fresh Drum start began on the first beat.
 

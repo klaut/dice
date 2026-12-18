@@ -844,7 +844,8 @@ struct Engine {
         }
         changed |= key != cachedClock;
         cachedBpm = bpm;
-        if (!changed && !first)
+        // Both flags are already available on every tick. One branch on the BF707.
+        if (!(int(changed) | first))
             return false;
         updateRate(p, rate, bpm, clock);
         cachedClock = key;
@@ -940,7 +941,8 @@ struct Engine {
         // Between attacks only Rate needs modulation on every host tick.
         // first is always 0/1, even on recall. No short-circuit branch.
         bool boundary = first | (phase >= unity);
-        int mod = (boundary && p.mod < CurrentPitch) || p.mod == Rate ? modulation(p) : 0;
+        const bool needsMod = (int(boundary) & (p.mod < CurrentPitch)) | (p.mod == Rate);
+        int mod = needsMod ? modulation(p) : 0;
         bool retime = setRate(p, tempo, p.mod == Rate ? mod : 0, clock);
         int base = cachedStep;
         int control = 0;

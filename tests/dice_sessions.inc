@@ -60,9 +60,9 @@ static void guideRangeTest() {
     for (int t = 0; t < 1152; ++t) {
         std::memset(attackVelocity, 0, sizeof attackVelocity);
         play(1, false, 8000);
-        std::fprintf(file, "%d %d\n", attackVelocity[60], attackVelocity[72]);
-        assert(bool(attackVelocity[60]) == (t % 96 == 0));
-        assert(bool(attackVelocity[72]) == (t % 144 == 0));
+        std::fprintf(file, "%d %d\n", attackVelocity[0][60], attackVelocity[0][72]);
+        assert(bool(attackVelocity[0][60]) == (t % 96 == 0));
+        assert(bool(attackVelocity[0][72]) == (t % 144 == 0));
     }
     assert(!std::fclose(file));
     std::puts("One synth at x1, Bias 30. Pulse 12 attacks, Answer 8. Both every 288 ticks.");
@@ -76,11 +76,13 @@ static void guideSession(const char *name) {
         guideRangeTest();
         return;
     }
+    const bool separate = !std::strcmp(name, "rain-three");
+    if (separate) state.live = 5; // current slot 6, Pulse 8 and Answer 1
     state.room = 1;
     page();
     const Patch &p = song().p;
     const std::string id(name);
-    bool rain = id == "rain", seven = id == "seven", five = id == "five", tide = id == "tide";
+    bool rain = separate || id == "rain", seven = id == "seven", five = id == "five", tide = id == "tide";
     assert(rain || seven || five || tide);
     int bpm = rain ? 100 : seven ? 112 : five ? 120 : 80;
     const auto base = "session-" + id;
@@ -91,6 +93,8 @@ static void guideSession(const char *name) {
     const int levels[][3] = {{89, 56, 74}, {96, 47, 84}, {90, 58, 75}, {86, 55, 70}};
     int choice = rain ? 0 : seven ? 1 : five ? 2 : 3;
     int pads[] = {0, 6, 3};
+    const int routes[] = {Current, Synth1 + 7, Synth1};
+    const int octaves[] = {-2,0,1};
     tab(4, true);
     if (!seven) {
         button(56);
@@ -103,6 +107,10 @@ static void guideSession(const char *name) {
             button(56);
             tap(pads[i]);
             assert(p.out[i].sound == Kit1 && p.out[i].pad == pads[i]);
+        } else if (separate) {
+            rawTurn(1, routes[i] - p.out[i].sound);
+            rawTurn(2, octaves[i] - p.out[i].octave);
+            assert(p.out[i].sound == routes[i] && p.out[i].octave == octaves[i]);
         } else {
             rawTurn(2, i - 1 - p.out[i].octave);
             assert(p.out[i].sound == Current && p.out[i].octave == i - 1);
@@ -217,11 +225,14 @@ static void guideSession(const char *name) {
         }
         for (int i = 0; i < 3; ++i) {
             const auto &v = voices[i];
-            int cents = v.left ? v.note * 100 + v.bend : 0;
-            int velocity = v.left ? attackVelocity[v.note] : 0;
+            int cents = 0, velocity = 0;
             if (v.left) {
-                assert(active[seven ? 9 : 0][v.note]);
-                assert(v.sound == (seven ? Kit1 : Current));
+                int expected = separate ? routes[i] : seven ? Kit1 : Current;
+                assert(active[expected - Current][v.note]);
+                assert(v.sound == expected);
+                // Only the live slot receives continuous pitch bends.
+                cents = v.note * 100 + (v.sound == Current ? v.bend : 0);
+                velocity = attackVelocity[expected - Current][v.note];
                 if (seven) assert(v.note == 53 + pads[i]);
                 // During a shared unison there is only one physical attack.
                 if (v.owner && v.owner != &v) velocity = 0;
@@ -251,6 +262,10 @@ static void guideSession(const char *name) {
     }
     quiet();
     assert(!latch && !wasPlaying && !top);
+    if (separate) {
+        assert(joined && starts[0] == 24 && starts[8] == 64 && starts[1] == 16);
+        assert(hits[0] == 24 && hits[1] == 64 && hits[2] == 16);
+    }
     for (int count : hits) assert(count > 0);
     for (int count : distinct) assert(count > 0);
     assert(!std::fclose(out));
