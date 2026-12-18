@@ -1,9 +1,9 @@
 #pragma once
 // T1 and T2. Keep all graphics in the frame callback. One compact word
 // captures the live changes for each of Open Field's two retained pictures.
-static void strip(void *c, int k, const char *label, int n) {
+static void strip(void *c, int k, const char *label, int n, int focus) {
     int x = 60 + k * 120;
-    center(c, x, 132, label, colours[k], 2);
+    if (focus != k + 1) center(c, x, 132, label, colours[k], 2);
     box(c, x - 45, 156, 90, 3, dark);
     box(c, x - 45, 156, hundreds(90 * limit(n, 0, 100) + 50), 3, colours[k]);
 }
@@ -35,7 +35,7 @@ static void readout(void *c, int view, const Patch &p, int k) {
         number(value, n);
         name = value;
     }
-    center(c, 240, 56, name, colours[k], 5);
+    center(c, 60 + k * 120, 127, name, colours[k], 3);
 }
 static void dot(void *c, int x, int y, unsigned col) {
     box(c, x - 2, y - 3, 5, 7, col);
@@ -45,7 +45,12 @@ static bool pegMode(int model) { return model == 0 || model == 3 || model == 5; 
 static unsigned rhythmState(const Patch &p, const Rhythm &r, bool playing) {
     unsigned lamps = unsigned(!!gates[0]) | (unsigned(!!gates[1]) << 1) | (unsigned(!!gates[2]) << 2);
     unsigned pattern = 0;
-    if (playing && r.previousModel == p.model) {
+    if (!playing && p.model == 2) {
+        // A possible pattern at the current bias. Once the clock starts,
+        // take the actual pair of drum rows straight from the sequencer.
+        pattern = (17 * 2 * ab(p.tBias - 50) * 328u) >> 15;
+        if (p.tBias < 50) pattern &= ~1u;
+    } else if (playing && r.previousModel == p.model) {
         if (p.model == 2)
             pattern = limit(r.drumIndex, 0, 17);
         else if (p.model == 1 || p.model == 4) {
@@ -69,32 +74,73 @@ static void hitLights(void *c, int model, unsigned progress, unsigned changed) {
                 progress & bit ? ink[i] : dark);
     }
 }
+// One line shows the selected division over eight Field beats at x1.
+// Free uses the same width for four seconds. Coordinates are in half
+// pixels so the 1/16 division fits exactly. Range is shown separately.
+static void timeMarks(void *c, const Patch &p) {
+    const unsigned step = p.freeRate ? shortQuotient(12960, limit(p.freeBpm, 20, 300))
+                                     : (ticksPerPulse[p.rate] * 9u) >> 3;
+    static const signed char offsets[] = {0, 8, -6, 3, -7, 6, -2, 5, 0, -8, 4, -5, 7, -3, 6, -2};
+    int spread = limit((int(step) * 3) >> 4, 4, 36);
+    unsigned i = 0;
+    for (unsigned pos = 0; pos < 864; pos += step, ++i) {
+        int x = 24 + (pos >> 1);
+        int drift = (offsets[i & 15] * p.jitter * spread * 41) >> 15;
+        int hit = limit(x + drift, 18, 459);
+        if (hit != x) {
+            box(c, x, 32, 3, 8, blue);
+            box(c, hit < x ? hit : x, 35, ab(hit - x), 2, dark);
+            box(c, hit, 30, 4, 12, grey);
+        } else
+            box(c, x, 31, 4, 9, blue);
+    }
+}
+// A held orange knob changes Bias and Jitter to Gate and Variation.
+// Show the same five example pulses each time, with their lengths scaled.
+static void gatePicture(void *c, const Patch &p) {
+    static const signed char offsets[] = {-3, 1, 4, -1, -4};
+    for (int j = 0; j < 5; ++j) {
+        const int x = 30 + j * 86;
+        int amount = limit(p.width + offsets[j] * p.variation / 4, 0, 100);
+        int edge = 4 + ((amount * 187) >> 8);
+        box(c, x, 94, 81, 2, dark);
+        box(c, x, 59, edge, 4, ochre);
+        box(c, x, 59, 3, 37, ochre);
+        box(c, x + edge, 59, 3, 37, grey);
+    }
+}
 static void pegs(void *c, const Patch &p) {
-    // The grid tilts with Bias. The small marks show straight time and
-    // the grey ticks show the amount of Jitter, not a forecast of notes.
-    for (int i = 0; i < 17; ++i) {
-        int x = 40 + 25 * i;
-        static const signed char offsets[] = {0,  3, -5, 8, -7, 4, -2, 1, 0,
-                                              -5, 7, -4, 6, -8, 3, -2, 0};
-        int drift = offsets[i] * p.jitter;
-        box(c, x, 41, 2, 6, dark);
-        box(c, x + ((drift * 328) >> 15), 41, 2, (i & 3) ? 4 : 7, p.jitter ? grey : blue);
-    }
     int tilt = p.tBias - 50;
-    for (int j = 0; j < 4; ++j) {
-        for (int i = 0; i < j + 2; ++i) {
-            int d = 2 * i - j - 1;
-            box(c, 239 + 21 * d, 55 + 10 * j + ((d * tilt) >> 6), 3, 3, muted);
+    if (p.model == 0) {
+        for (int j = 0; j < 4; ++j)
+            for (int i = 0; i < j + 2; ++i) {
+                int d = 2 * i - j - 1;
+                box(c, 238 + 21 * d, 52 + 10 * j + ((d * tilt) >> 5), 4, 4, muted);
+            }
+        dot(c, 240 + 2 * tilt, 68, ochre);
+    } else if (p.model == 3) {
+        // Independent choices can both fire.
+        for (int j = 0; j < 2; ++j) {
+            int x = j ? 300 : 180;
+            for (int k = -1; k <= 1; ++k)
+                dot(c, x + 15 * k, 82, muted);
+            dot(c, x, 54, ink[j * 2]);
+            dot(c, x + (j ? -1 : 1) * tilt / 2, 68, ink[j * 2]);
         }
+    } else {
+        // Rests leave the biggest gap at noon.
+        int gap = 82 - ab(tilt);
+        for (int side = -1; side <= 1; side += 2)
+            for (int j = 0; j < 3; ++j)
+                box(c, 238 + side * (gap + j * 12), 62, 4, 20, ochre);
+        box(c, 231, 68, 18, 5, grey);
     }
-    dot(c, 240 + 2 * tilt, 69, ochre);
     for (int i = 0; i < 2; ++i) {
         int x = i ? 350 : 26;
         int n = i ? p.tBias : 100 - p.tBias;
         if (p.model == 5) n = hundreds(n * (25 + ab(tilt)));
-        box(c, x, 76, 104, 3, dark);
-        box(c, x + (i ? 0 : 104 - n), 76, n, 3, ochre);
-        if (p.model == 3) dot(c, x + 52, 58, ink[2 * i]);
+        box(c, x, 76, 104, 6, dark);
+        box(c, x + (i ? 0 : 104 - n), 76, n, 6, ochre);
     }
 }
 static void rhythmPattern(void *c, const Patch &p, unsigned progress) {
@@ -104,14 +150,17 @@ static void rhythmPattern(void *c, const Patch &p, unsigned progress) {
     }
     unsigned state = progress >> 11;
     if (p.model == 1 || p.model == 4) {
-        int pair = p.model == 1 ? 0 : ratioIndex(p.tBias, 8);
+        // When stopped, illustrate the range of possible bursts.
+        static const unsigned char examples[] = {0, 1, 3, 9, 16};
+        int pair = p.model == 1 ? examples[(ab(p.tBias - 50) * 6) >> 6] : ratioIndex(p.tBias, 8);
         const unsigned char *a = (p.model == 1 ? bursts : ratios) + 5 * pair;
         for (int row = 0; row < 3; ++row) {
             int n = 1, d = 1;
             if (row != 1) {
                 const unsigned part = (state - 1) >> (row ? 7 : 0);
-                n = state ? 1 + int(part & 15) : a[row];
-                d = state ? 1 + int((part >> 4) & 7) : a[row + 1];
+                int side = p.model == 1 && p.tBias < 50 ? 2 - row : row;
+                n = state ? 1 + int(part & 15) : a[side];
+                d = state ? 1 + int((part >> 4) & 7) : a[side + 1];
             }
             // Four clock periods. Keep even the densest burst bounded.
             int stride = shortQuotient(84 * d, n);
@@ -137,6 +186,11 @@ static void rhythmPattern(void *c, const Patch &p, unsigned progress) {
     }
 }
 static void rhythmArt(void *c, const Patch &p, unsigned progress) {
+    if (modeHeld && adjusted) {
+        gatePicture(c, p);
+        return;
+    }
+    timeMarks(c, p);
     bool pegs = pegMode(p.model);
     for (int i = 0; i < 3; ++i) {
         static const char *const names[] = {"t1", "t2", "t3"};
@@ -145,7 +199,7 @@ static void rhythmArt(void *c, const Patch &p, unsigned progress) {
     rhythmPattern(c, p, progress);
     hitLights(c, p.model, progress, ~0u);
 }
-static void rhythmStrip(void *c, const Patch &p) {
+static void rhythmStrip(void *c, const Patch &p, int focus) {
     char rate[10] = "Rate";
     int end = 4;
     if (p.freeRate) {
@@ -161,22 +215,42 @@ static void rhythmStrip(void *c, const Patch &p) {
             rate[end++] = *suffix++;
     }
     rate[end] = 0;
-    strip(c, 0, rate, p.freeRate ? shortQuotient(100 * (p.freeBpm - 20), 280) : p.rate * 100 >> 3);
-    strip(c, 1, modeHeld ? "Gate" : "Bias", modeHeld ? p.width : p.tBias);
-    strip(c, 2, modeHeld ? "Variation" : "Jitter", modeHeld ? p.variation : p.jitter);
+    strip(c, 0, rate, p.freeRate ? shortQuotient(100 * (p.freeBpm - 20), 280) : 12 + 11 * p.rate,
+          focus);
+    strip(c, 1, modeHeld ? "Gate" : "Bias", modeHeld ? p.width : p.tBias, focus);
+    strip(c, 2, modeHeld ? "Variation" : "Jitter", modeHeld ? p.variation : p.jitter, focus);
     bool beat = p.model >= tModes;
     int m = beat ? beatBank(p.model) : p.model + 1;
-    strip(c, 3, beat ? "Beat" : "Mode", beat ? 20 * m : (m * 100 + 3) / 6);
+    strip(c, 3, beat ? "Beat" : "Mode", beat ? 20 * m : (m * 100 + 3) / 6, focus);
 }
-static void loopSide(void *c, const Patch &p, int i, bool show) {
+static void loopSide(void *c, const Patch &p, int i, int focus) {
     int k = i * 3, f = p.follow[i], x = i ? 420 : 60;
-    if (show)
-        icon(c, x - (f == Locked ? 9 : 13), 67,
-             f == Locked  ? Lock
-             : f == Fresh ? NoChain
-                          : Chain,
-             f == Fresh ? muted : colours[k]);
-    strip(c, k, i ? (p.drums() ? "X Hits" : "X Melody") : "t Rhythm", f * 50);
+    // Repeat, unlocked and locked should be distinct at arm's length.
+    unsigned col = f == Fresh ? muted : colours[k];
+    if (f == Locked) {
+        box(c, x - 16, 70, 32, 23, col);
+        box(c, x - 11, 57, 4, 14, col);
+        box(c, x + 7, 57, 4, 14, col);
+        box(c, x - 8, 54, 16, 4, col);
+        box(c, x - 2, 78, 4, 9, 0);
+        box(c, x - 4, 76, 8, 6, 0);
+    } else {
+        for (int s = -1; s <= 1; s += 2) {
+            box(c, x - 20, 74 + s * 12, 40, 4, col);
+            box(c, s < 0 ? x - 21 : x + 17, s < 0 ? 64 : 76, 4, 12, col);
+            for (int j = 0; j < 7; ++j) {
+                box(c, x - s * (18 - j) - 2, 74 + s * 12 - j, 4, 4, col);
+                box(c, x - s * (18 - j) - 2, 74 + s * 12 + j, 4, 4, col);
+            }
+        }
+        if (f == Fresh) {
+            for (int j = -18; j <= 18; ++j)
+                box(c, x + j - 3, 74 - j, 8, 4, 0);
+            for (int j = -18; j <= 18; ++j)
+                box(c, x + j - 1, 74 - j, 4, 4, grey);
+        }
+    }
+    strip(c, k, i ? (p.drums() ? "X Hits" : "X Melody") : "t Rhythm", f * 50, focus);
 }
 // One quarter-wave table covers all lengths. The marker follows the
 // rhythm memory's actual read position, including a shuffled jump.
@@ -201,13 +275,13 @@ static void ring(void *c, const Patch &p, unsigned progress) {
                                              {-13, -31}, {0, -34}};
     // An open arc closes at noon. Above noon short chords indicate
     // reshuffling. A forced lock ignores the amount, just as memory does.
-    bool follow = p.follow[0] == Follow || p.follow[1] == Follow;
-    int amount = follow ? p.deja : 50;
+    bool follow = (p.follow[0] == Follow && !fixedBeat(p)) || p.follow[1] == Follow;
+    int amount = follow ? repeatControl(p.deja) : 50;
     int segments = amount < 50 ? hundreds(32 * amount) : 16;
     for (int i = 0; i < segments; ++i) {
         int j = amount > 50 && !(i & 3) ? (i + 2 + hundreds((amount - 50) * 4)) & 15 : i + 1;
         line(c, 240 + outline[i][0], 76 + outline[i][1], 240 + outline[j][0], 76 + outline[j][1],
-             dark);
+             follow ? ochre : dark);
     }
     for (int j = 0; j < p.length; ++j)
         ringDot(c, p.length, j, unsigned(j + 1) == (progress >> 8), col);

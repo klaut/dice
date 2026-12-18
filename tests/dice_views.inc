@@ -463,6 +463,36 @@ static void viewTests() {
                 frame();
             }
         };
+        // The eight-beat ruler stays visible before the first note and
+        // throughout a turn. Check the slowest division and both triplets.
+        screen(RhythmPage);
+        settings.jitter = 0;
+        for (int i = 0; i < 9; ++i) {
+            settings.rate = i;
+            ++viewGeneration;
+            frame();
+            int marks = 0;
+            for (int x = 0; x < 480; ++x) marks += canvas[x*256 + 35] == blue;
+            assert(marks == 4 * ((768 + ticksPerPulse[i] - 1) / ticksPerPulse[i]));
+        }
+        Patch example = settings;
+        example.model = 30; // Seven keeps its beat.
+        example.follow[0] = example.follow[1] = Follow;
+        example.variation = 0;
+        for (int n = 47; n <= 53; ++n) {
+            example.deja = n;
+            assert(!std::strcmp(loopCaption(example,true),kit ? "Repeat hits" : "Repeat notes"));
+        }
+        example.deja = 54;
+        assert(!std::strcmp(loopCaption(example,true),kit ? "Shuffle hits" : "Shuffle notes"));
+        example.deja = 46;
+        assert(!std::strcmp(loopCaption(example,true),kit ? "Vary hits" : "Vary notes"));
+        example.follow[1] = Locked;
+        assert(!std::strcmp(loopCaption(example,true),"Fixed beat"));
+        example.model = 0;
+        assert(!std::strcmp(loopCaption(example,true),"Vary rhythm"));
+        example.follow[1] = Follow;
+        assert(!std::strcmp(loopCaption(example,true),"Vary both"));
         // Every value overlay times out while the clock keeps moving.
         for (int view : {RhythmPage, LoopPage}) {
             screen(view);

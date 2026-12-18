@@ -253,7 +253,38 @@ static const char *pressCaption(int view, const Patch &p) {
     }
     return nullptr;
 }
-static void head(void *c, int view, const Patch &p, bool shift) {
+// Ratios and the five set beats use rhythm memory only for gate
+// variation and jitter. Name the choices the ochre knob can change.
+static bool fixedBeat(const Patch &p) {
+    return (p.model >= tModes || p.model == 4) && !p.jitter && !p.variation;
+}
+static const char *loopCaption(const Patch &p, bool turning) {
+    bool fixed = fixedBeat(p);
+    bool t = p.follow[0] == Follow && !fixed;
+    bool x = p.follow[1] == Follow;
+    if (t || x) {
+        const int amount = repeatControl(p.deja);
+        const int action = !amount ? 0 : amount < 50 ? 1 : amount == 50 ? 2 : 3;
+        static const char *const label[][4] = {
+            {"New rhythm", "Vary rhythm", "Repeat rhythm", "Shuffle rhythm"},
+            {"New notes", "Vary notes", "Repeat notes", "Shuffle notes"},
+            {"New hits", "Vary hits", "Repeat hits", "Shuffle hits"},
+            {"All new", "Vary both", "Repeat both", "Shuffle both"}
+        };
+        return label[t ? (x ? 3 : 0) : (p.drums() ? 2 : 1)][action];
+    }
+    if (turning) {
+        if (fixed && p.follow[0] == Follow) return "Fixed beat";
+        if (p.follow[0] == Locked && p.follow[1] == Locked) return "Both locked";
+        return "Deja vu off";
+    }
+    if (!wasPlaying) return "Hold a key";
+    if (p.follow[0] == Locked && p.follow[1] == Locked) return "Locked";
+    if (p.follow[0] == Locked) return "Rhythm locked";
+    if (p.follow[1] == Locked) return p.drums() ? "Expression locked" : "Melody locked";
+    return fixed ? "Fixed beat" : "Free";
+}
+static void head(void *c, int view, const Patch &p, bool shift, int focus = 0) {
     if (!shift && view <= MotionPage) {
         if (view <= LoopPage && !rollOpen)
             textAt(c, 10, 8, view == RhythmPage ? "T1" : "T2", grey);
@@ -278,14 +309,7 @@ static void head(void *c, int view, const Patch &p, bool shift) {
             caption = modeHeld ? "Gate time" : p.model < tModes ? models[p.model]
                                                               : beatNames[beatBank(p.model)];
         else if (view == LoopPage)
-            caption = !wasPlaying                                      ? "Hold a key"
-                      : p.follow[0] == Fresh && p.follow[1] == Fresh   ? "Free"
-                      : p.follow[0] == Locked && p.follow[1] == Locked ? "Locked"
-                      : p.follow[0] == Locked                          ? "Rhythm locked"
-                      : p.follow[1] == Locked                          ? (p.drums() ? "Expression locked" : "Melody locked")
-                      : p.deja == 50                                   ? "Repeat"
-                      : p.deja > 50                                    ? "Shuffle"
-                                                                       : "Deja vu";
+            caption = loopCaption(p, focus == 2);
         else if (view == NotesPage) {
             if (p.drums()) {
                 for (int i = 0; i < 3; ++i) {
@@ -647,18 +671,20 @@ static void lamp(void *c, int k, const char *label, const char *word, bool on) {
 }
 #include "dice_play.h"
 static void panel(void *c, const Patch &p, int view, unsigned progress) {
-    if (view == RhythmPage) {
-        if (progress >> 26) readout(c, view, p, int(progress >> 26)-1);
-        else rhythmArt(c, p, progress);
-        rhythmStrip(c, p);
-    } else if (view == LoopPage) {
-        int focus = int(progress >> 26);
-        loopSide(c, p, 0, !focus);
-        loopSide(c, p, 1, !focus);
+    if (view <= LoopPage) {
+        const int focus = int(progress >> 26);
+        const unsigned live = progress & ((1u << 26) - 1);
+        if (view == RhythmPage) {
+            rhythmArt(c, p, live);
+            rhythmStrip(c, p, focus);
+        } else {
+            loopSide(c, p, 0, focus);
+            loopSide(c, p, 1, focus);
+            ring(c, p, live);
+            strip(c, 1, "Deja vu", p.deja, focus);
+            strip(c, 2, "Length", (p.length * 100) >> 4, focus);
+        }
         if (focus) readout(c, view, p, focus - 1);
-        else ring(c, p, progress);
-        strip(c, 1, "Deja vu", p.deja);
-        strip(c, 2, "Length", (p.length * 100) >> 4);
     } else {
         bool y = view == MotionPage;
         rotary(c, 0, "Spread", y ? p.ySpread : p.spread, true);
@@ -1077,7 +1103,8 @@ static void paintPage(const Op1fFrame *f) {
                 progress |= unsigned(s.eg.t.index + 1) << 8;
         } else {
             change = int(modeHeld) | (p.model << 1);
-            progress |= rhythmState(p, s.eg.rhythm, playing);
+            if (!modeHeld || !adjusted) progress |= rhythmState(p, s.eg.rhythm, playing);
+            else progress |= 1u << 7;
         }
     } else if (!shift && !ask && !off && choice < 0) {
         if (view == RoutePage)
@@ -1087,9 +1114,9 @@ static void paintPage(const Op1fFrame *f) {
         if (view == SendPage)
             progress = status;
     }
-    // An overlay replaces the picture. Gate changes underneath need no paint.
-    if (focus)
-        progress = (progress & 255u) | (focus << 26);
+    // The temporary number occupies its own label, so the clock,
+    // gate lamps and loop marker remain live throughout a turn.
+    if (mainPanel) progress |= focus << 26;
     bool full = (mainPanel && (old.progress >> 26) != focus) || !held || gen != old.generation || ui != old.ui || flags != old.flags ||
                 old.bank != bank || old.live != liveSlot;
     if (!full && progress == old.progress && change == old.change)
@@ -1108,39 +1135,37 @@ static void paintPage(const Op1fFrame *f) {
         int changed = old.change ^ change;
         if ((dirty & 255) || changed) {
             box(c, 36, 7, 374, 18, 0);
-            head(c, view, p, false);
+            head(c, view, p, false, focus);
         }
-        if (focus) {
-            if (changed) {
-                box(c, 0, 26, 480, 139, 0);
-                panel(c, p, view, progress);
-            }
-        } else if (view == RhythmPage) {
-            if (changed >> 1) {
+        const unsigned live = progress & ((1u << 26) - 1);
+        if (view == RhythmPage) {
+            if ((changed >> 1) || (dirty & (1u << 7))) {
                 box(c, 0, 26, 480, 96, 0);
-                rhythmArt(c, p, progress);
+                rhythmArt(c, p, live);
             } else {
                 if (dirty >> 11) {
-                    box(c, 74, 26, 406, 96, 0);
-                    rhythmPattern(c, p, progress);
+                    box(c, 74, 43, 406, 79, 0);
+                    rhythmPattern(c, p, live);
                 }
                 hitLights(c, p.model, progress, dirty);
             }
             if (changed) {
                 box(c, 0, 126, 480, 36, 0);
-                rhythmStrip(c, p);
+                rhythmStrip(c, p, focus);
+                if (focus) readout(c, view, p, focus - 1);
             }
         } else if (changed) {
             for (int i = 0; i < 2; ++i) {
                 if (!(changed & (3 << (2 * i)))) continue;
-                box(c, 38 + 360 * i, 60, 45, 33, 0);
+                box(c, 34 + 360 * i, 50, 54, 53, 0);
                 box(c, 360 * i, 126, 120, 36, 0);
-                loopSide(c, p, i, true);
+                loopSide(c, p, i, focus);
+                if (focus == 1u + 3u * i) readout(c, view, p, focus - 1);
             }
             box(c, 200, 26, 80, 96, 0);
-            ring(c, p, progress);
+            ring(c, p, live);
         } else if (dirty >> 8) {
-            unsigned was = old.progress >> 8, now = progress >> 8;
+            unsigned was = (old.progress >> 8) & 31, now = live >> 8;
             if (was) ringDot(c, p.length, was-1, false, ringColour(p));
             if (now) ringDot(c, p.length, now-1, true, ringColour(p));
         }
@@ -1196,7 +1221,7 @@ static void paintPage(const Op1fFrame *f) {
                  : view == ScalePage ? 2
                                      : view & 3;
     if (full) {
-        head(c, view, p, shift);
+        head(c, view, p, shift, focus);
         if (!edit && !mainPanel && !keepTabs)
             tabs(c, active, detail);
     }

@@ -12,15 +12,11 @@ Dice opens on **Loop**. To keep playing, hold a key and click `grey`. Release th
 
 ![Loop in Synth with both loops off](pictures/play-start.png)
 
-## Read the screen
-
-**T1** shows the rhythm. The three lights flash when Main (t1), Pulse (t2) and Answer (t3) trigger. Turn `orange` to change the rhythm.
-
-![The three pulse lights in Coin toss](pictures/play-coin.png)
+**T1** shows the rhythm. Turn `blue` for Rate. More blue marks mean a faster pulse. Turn `grey` to shift the pulses away from the beat. Turn `orange` to change the rhythm.
 
 **T2** shows the loop. Each dot is one step. The number in the ring is the length. The white dot follows the rhythm when it repeats.
 
-Turn a knob to see its value. The picture comes back when you stop turning.
+On both pages, a knob’s value briefly replaces its name as you turn it.
 
 ## Watch the three parts
 
@@ -77,7 +73,9 @@ On **Loop**, click `ochre` to set Déjà Vu to **50**. Turn `grey` to **8** for 
 
 ![An eight-step drum loop](pictures/play-repeat.png)
 
-A broken link means **Off**. A joined link means **On**. A padlock means **Locked**. Hold `blue` for the rhythm or `orange` for the melody or drum hits. Let go when **Release to lock** appears.
+The arrows show which side follows Déjà Vu. Crossed arrows mean **Off**. A padlock keeps that side repeating even as you turn `ochre`.
+
+Turn `ochre` left from **50** to let in new choices. Turn right to shuffle the steps you already have. Click `ochre` to repeat them in order. The heading tells you what changes. With **Seven** and Jitter at zero, the beat stays the same while you vary the notes.
 
 ## Add movement with Y
 

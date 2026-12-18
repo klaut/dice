@@ -459,7 +459,11 @@ Read Backbeat from left to right. Each column is one step. The blue row shows Ma
 
 ![Coin toss in Synth](../pictures/play-coin.png)
 
-In Coin toss, turn **ochre** to move the dot towards Main or Answer. **Grey** moves the timing marks across the top. The lights beside **t1**, **t2** and **t3** flash on each trigger.
+Turn **blue** for Rate. At **×1**, the top line covers eight beats of the Field clock. At **1/4** you get eight blue marks. At **1/8** you get sixteen. In Free mode the line covers four seconds. Range scales the speed separately.
+
+Turn **grey** for Jitter. Blue marks show regular timing. Grey marks show how far a pulse can move. The lights beside **t1**, **t2** and **t3** flash on actual triggers.
+
+In Coin toss, turn **ochre** to move the dot towards Main or Answer. In Bursts and Drums the picture shows an example while stopped and follows the pattern when you play.
 
 | Knob | Turn | Click |
 |---|---|---|
@@ -566,7 +570,9 @@ These are original Dice rhythms inspired by the density control on Grids. They r
 
 Count the dots to see the length. When the rhythm repeats, the white dot marks the current step. It can jump when Déjà Vu shuffles the loop.
 
-The left symbol follows the rhythm. The right one follows the melody or the drum hits. A broken link means **Off**, a joined link means **On** and a padlock means **Locked**.
+The left symbol follows the rhythm. The right one follows the melody or the drum hits. Crossed arrows mean **Off**, coloured arrows mean **On** and a padlock means **Locked**.
+
+**Try it with Seven.** Set Jitter and Gate Variation to zero. Turn on both sides of Loop. Seven keeps its beat. Turn **ochre** left to replace notes, click it to repeat the notes in order, then turn it right to shuffle them. The ring opens, closes or draws links between steps. Choose Coin toss instead to vary the rhythm too.
 
 **Play hands-free.** Hold a piano key, click **grey** and release the key when **HOLD** appears in grey. To stop, release all keys and click **grey** again on T2. Turning grey changes Length.
 
