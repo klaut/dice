@@ -355,8 +355,8 @@ function makePartsView(root, scores, mixer) {
   });
   keys.hidden = false;
   head.hidden = false;
-  // A link to the control panel should open the screen it points to.
-  changeView(location.hash !== '#controls');
+  // Open on T1 unless the link explicitly requests the roll or drum grid.
+  changeView(location.hash === '#parts');
   window.addEventListener('hashchange', () => {
     if (location.hash === '#controls' || location.hash === '#parts') {
       changeView(location.hash === '#parts');

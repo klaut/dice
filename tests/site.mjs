@@ -9,7 +9,7 @@ try {
   page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
   page.setDefaultTimeout(12000);
   const url = new URL(process.argv[2] || 'http://127.0.0.1:8000/');
-  url.hash = 'controls';
+  url.hash = '';
   await page.goto(url.href);
   const canvas = page.locator('canvas.motion');
   const tabs = page.locator('.t-keys button');
@@ -26,6 +26,10 @@ try {
         .getContext('2d').getImageData(240,75,1,1).data[3] === 255);
     }
   };
+  await page.locator('.view-head').waitFor();
+  assert.equal(await page.getAttribute('button[aria-controls=controls]', 'aria-pressed'), 'true');
+  assert.equal(await tabs.first().getAttribute('aria-pressed'), 'true');
+  assert(await page.locator('#parts').isHidden());
   await canvas.waitFor();
   for (let i = 0; i < 4; i++) {
     await page.selectOption('.pick select', {index:i});
@@ -76,6 +80,18 @@ try {
   await canvas.waitFor({state:'hidden'});
   assert(await page.locator('#controls img').isVisible());
   await page.emulateMedia({reducedMotion:'no-preference'});
+  await canvas.waitFor();
+  // Open a fresh document to exercise the initial view as well as hash changes.
+  await page.goto('about:blank');
+  url.hash = 'parts';
+  await page.goto(url.href);
+  await page.locator('#parts').waitFor();
+  assert.equal(await page.getAttribute('button[aria-controls=parts]', 'aria-pressed'), 'true');
+  await page.selectOption('.pick select', {index:1});
+  assert.equal(await page.innerText('button[aria-controls=parts]'), 'Drum grid');
+  assert(await page.locator('#parts').isVisible());
+  url.hash = 'controls';
+  await page.goto(url.href);
   await canvas.waitFor();
   assert.deepEqual(errors,[]);
 } finally {
