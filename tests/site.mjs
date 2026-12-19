@@ -1,0 +1,83 @@
+// Run against a local docs server or the published Dice page. See BUILD.md.
+import assert from 'node:assert/strict';
+const {chromium} = await import(process.env.PLAYWRIGHT_CORE || 'playwright');
+const browser = await chromium.launch({executablePath: process.env.CHROME, args: ['--mute-audio']});
+try {
+  const page = await browser.newPage({viewport: {width:390, height:860}});
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
+  page.setDefaultTimeout(12000);
+  const url = new URL(process.argv[2] || 'http://127.0.0.1:8000/');
+  url.hash = 'controls';
+  await page.goto(url.href);
+  const canvas = page.locator('canvas.motion');
+  const tabs = page.locator('.t-keys button');
+  const seek = value => page.locator('.wave input').evaluate((el, value) => {
+    el.value = value;
+    el.dispatchEvent(new Event('input'));
+  }, value);
+  const snapshot = () => canvas.evaluate(c => c.toDataURL());
+  const screen = async i => {
+    await tabs.nth(i).click();
+    await page.locator('#controls img').evaluate(img => img.decode());
+    if (i === 1) {
+      await page.waitForFunction(() => document.querySelector('canvas.motion')
+        .getContext('2d').getImageData(240,75,1,1).data[3] === 255);
+    }
+  };
+  await canvas.waitFor();
+  for (let i = 0; i < 4; i++) {
+    await page.selectOption('.pick select', {index:i});
+    const title = await page.innerText('.pick option:checked');
+    assert.equal(await tabs.nth(2).getAttribute('aria-label'), i === 1 ? 'T3 Expression' : 'T3 Melody');
+    for (let view = 0; view < 4; view++) {
+      await screen(view);
+      const frames = new Map();
+      for (const position of [0,49,96,147,255,318,535,709,895,987,318,0]) {
+        await seek(position);
+        const frame = await snapshot();
+        if (frames.has(position)) assert.equal(frame, frames.get(position), 'Seeking changed the picture');
+        frames.set(position,frame);
+      }
+      assert(new Set(frames.values()).size > 2, title + ' T' + (view+1) + ' stayed still');
+      // Check the live audio clock as well as manual seeks.
+      await page.click('.play');
+      await page.waitForFunction(before => document.querySelector('canvas.motion').toDataURL() !== before,
+                                 frames.get(0));
+      await page.click('.play');
+      const paused = await snapshot();
+      await page.waitForTimeout(125);
+      assert.equal(await snapshot(),paused,'The display kept moving after pause');
+      await seek(0);
+    }
+    await screen(0);
+    const full = await snapshot();
+    await page.click('button[aria-controls=parts]');
+    await page.locator('.mix-buttons button').nth(3).click();
+    await page.click('button[aria-controls=controls]');
+    await seek(0);
+    await page.click('button[aria-controls=parts]');
+    assert.equal(await page.innerText('.mix-help span'), 'Pulse solo');
+    await page.click('.mix-help button');
+    await page.click('button[aria-controls=controls]');
+    assert.equal(await snapshot(),full,'Reset mix left a muted lane');
+    console.log(title, 'T1–T4, play, pause, seek and solo passed');
+  }
+  for (const width of [320,390,768,1280]) {
+    await page.setViewportSize({width,height:840});
+    assert(await canvas.evaluate(c => {
+      const img = document.querySelector('#controls img');
+      return JSON.stringify(img.getBoundingClientRect()) === JSON.stringify(c.getBoundingClientRect())
+        && document.documentElement.scrollWidth <= innerWidth;
+    }), 'Control overlay alignment at ' + width);
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await canvas.waitFor({state:'hidden'});
+  assert(await page.locator('#controls img').isVisible());
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await canvas.waitFor();
+  assert.deepEqual(errors,[]);
+} finally {
+  await browser.close();
+}

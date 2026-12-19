@@ -32,3 +32,9 @@ The instrument runs at the Field's 96 ticks per beat. Shared Steps changes how X
 ## Beta download
 
 After the tests pass, run `python3 tools/beta_zip.py`. It bundles the pack, offline guides and notices under `dist/` and verifies each file in the ZIP against the original. Run `shasum -a 256 -c SHA256SUMS` from the repository root to verify the source files used for the download.
+
+## Website player
+
+Run `./test.sh` first. It records the notes, the T2 loop and the Y position at 96 ticks per beat for each example. With Pillow installed, run `python3 tools/site_parts.py` to refresh the player data and the T2 images. The pack and recordings stay unchanged.
+
+To test the player locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. In a second terminal, run `node tests/site.mjs` with Playwright and Chromium installed. The test also accepts a URL, such as `node tests/site.mjs https://klaut.github.io/dice/`.

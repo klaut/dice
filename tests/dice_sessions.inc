@@ -69,6 +69,50 @@ static void guideRangeTest() {
     key(7, false);
     quiet();
 }
+// Web controls follow the very same clock as the exported notes. Save the
+// ring only on a step change. A glide can move Y between two such steps.
+struct WebDisplay {
+    FILE *positions, *rings;
+    unsigned last = ~0u;
+    int ring = -1;
+
+    explicit WebDisplay(const std::string &base) {
+        positions = std::fopen(("build/dice-" + base + "-motion.dat").c_str(), "w");
+        rings = std::fopen(("build/dice-" + base + "-rings.dat").c_str(), "wb");
+        assert(positions && rings);
+    }
+
+    void capture() {
+        updateVisual();
+        const auto &songState = song();
+        if (last != pointerCount) {
+            last = pointerCount;
+            ++ring;
+            std::memset(canvas, 0, sizeof canvas);
+            liveRing(canvas, songState.p, -1);
+            for (int y = 25; y < 125; ++y) {
+                unsigned char row[300];
+                for (int x = 190; x < 290; ++x) {
+                    unsigned v = canvas[(479 - x) * 256 + y];
+                    int i = (x - 190) * 3;
+                    row[i] = (v >> 11) * 255 / 31;
+                    row[i+1] = ((v >> 5) & 63) * 255 / 63;
+                    row[i+2] = (v & 31) * 255 / 31;
+                }
+                auto written = std::fwrite(row, 1, sizeof row, rings);
+                assert(written == sizeof row);
+            }
+        }
+        int y = 240 + limit(songState.eg.volt[3].value, -6000, 6000) * 216 / 6000;
+        std::fprintf(positions, "%d %d %d\n", ring, pointerIndex, y);
+    }
+
+    ~WebDisplay() {
+        int a = std::fclose(positions), b = std::fclose(rings);
+        assert(!a && !b);
+    }
+};
+
 // Eight bars per example. Drive the public controls from a fresh panel.
 // Save one row per 1/96 beat with sounding cents and actual attack velocities.
 static void guideSession(const char *name) {
@@ -86,6 +130,7 @@ static void guideSession(const char *name) {
     assert(rain || seven || five || tide);
     int bpm = rain ? 100 : seven ? 112 : five ? 120 : 80;
     const auto base = "session-" + id;
+    WebDisplay display(base);
     auto take = [&](std::string where) { page((base + "-" + where).c_str()); };
     FILE *out = std::fopen(("build/dice-" + base + ".txt").c_str(), "w");
     assert(out);
@@ -217,6 +262,7 @@ static void guideSession(const char *name) {
         }
         std::memset(attackVelocity, 0, sizeof attackVelocity);
         play(1, false, bpm * 100);
+        display.capture();
         if (tick % 768 == 1) take(std::to_string(section));
         if (tick % 768 == 2) {
             if (rain)

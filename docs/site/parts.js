@@ -59,6 +59,9 @@ function makePartsView(root, scores, mixer) {
       lane.listen.setAttribute('aria-pressed', String(solo === i));
     }
     mixer?.mix(on);
+    audible = on;
+    lastFrame = null;
+    if (score && !controlsView.hidden) show(position);
     help.hidden = !mixer || parts.hidden;
     reset.hidden = all;
     const quiet = names.filter((_, i) => !on[i]);
@@ -128,6 +131,12 @@ function makePartsView(root, scores, mixer) {
     }
   }
 
+  function centsAt(note, tick) {
+    let pitch = note[3];
+    for (let i = 4; i < note.length && note[0] + note[i] <= tick; i += 2) pitch = note[i+1];
+    return pitch;
+  }
+
   function light(lane, tick) {
     const current = lane.shapes.find(({event:[at, length]}) => tick >= at && tick < at + length);
     if (current !== lane.active) {
@@ -138,18 +147,122 @@ function makePartsView(root, scores, mixer) {
       lane.reading.classList.toggle('lit', !!current);
     }
     if (score.drums) return;
-    let text = '–';
-    if (current) {
-      const note = current.event;
-      let pitch = note[3];
-      for (let i = 4; i < note.length && note[0] + note[i] <= tick; i += 2) pitch = note[i + 1];
-      text = pitchName(pitch);
-    }
+    const text = current ? pitchName(centsAt(current.event, tick)) : '–';
     if (lane.reading.textContent !== text) lane.reading.textContent = text;
   }
 
-  // These are captures from Dice's own display renderer. Change only
-  // when the performance changes a control on the selected page.
+  // The recording drives both views. Look up the last event at this time
+  // so a seek, even backwards, shows the same picture as uninterrupted play.
+  const canvas = get('.motion'), ctx = canvas?.getContext('2d');
+  const colours = ['#63baf7', '#f7b552', '#ff694a'];
+  const lamps = ['#63baf7', '#d6d6de', '#f7b552'];
+  let audible = [true, true, true], lastFrame = null, rings;
+  function at(events, tick) {
+    let lo = 0, hi = events.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (events[mid][0] <= tick) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo - 1;
+  }
+  function rect(x, y, w, h, colour) {
+    ctx.fillStyle = colour;
+    ctx.fillRect(x, y, w, h);
+  }
+  function dot(x, y, r, colour) {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function rhythm(step, hits) {
+    const beat = track === 'rain' || track === 'seven';
+    const separate = track === 'tide';
+    for (let i = 0; i < 3; i++) {
+      const x = separate ? 50 + i * 170 : 20;
+      const y = separate ? 92 : 68 + i * 20;
+      rect(x - 9, y - 9, 18, 18, 'black');
+      dot(x, y, hits[i] ? 7 : 4, hits[i] ? lamps[i] : '#29383f');
+      if (hits[i]) dot(x, y, 3, 'white');
+    }
+    // The seven-step kit wraps before the bar line. Follow the actual beat.
+    if (beat) {
+      const n = score.drums ? 7 : 8;
+      const x = 78 + Math.floor(step * 392 / n), w = Math.floor(392 / n) - 6;
+      rect(x, 59, w, 59, '#ffffff25');
+      rect(x, 117, w, 3, 'white');
+      hits.forEach((hit, i) => {
+        if (hit) rect(x, i === 1 ? 86 : 63 + i * 20, w, i === 1 ? 4 : 10, 'white');
+      });
+    }
+  }
+
+  // The space under the knob diagrams shows the last eight notes or hits
+  // in each part. Highlight sounding notes and respect the mix.
+  function trace(tick, indices) {
+    rect(12, 97, 456, 28, 'black');
+    for (let i = 0; i < 3; i++) {
+      if (!audible[i]) continue;
+      const lane = lanes[i], last = indices[i], left = 16 + i * 154;
+      for (let j = 0; j < 8 && j <= last; j++) {
+        const e = lane.events[last - j];
+        const x = left + (7 - j) * 18;
+        const active = tick < e[0] + e[1];
+        const colour = active ? 'white' : colours[i];
+        if (score.drums) {
+          const h = Math.round(e[2] * 24 / 127);
+          rect(x, 122 - h, 14, h, colour);
+        } else {
+          const pitch = centsAt(e, tick);
+          rect(x, 97 + Math.round(lane.y(pitch) * .23), 14, 4, colour);
+        }
+      }
+    }
+  }
+  function animate(tick) {
+    if (!ctx || !score.steps) return;
+    canvas.hidden = reduce.matches;
+    if (canvas.hidden) return;
+    const [, step, frame] = score.steps[at(score.steps, tick)];
+    const y = selected === 3 ? score.y[at(score.y, tick)][1] : 0;
+    // Each view repaints only when its visible values change.
+    const indices = selected === 0 || selected === 2 ? lanes.map(l => at(l.events, tick)) : [];
+    const hits = indices.map((j, i) => {
+      const e = lanes[i].events[j];
+      if (!audible[i] || !e || tick >= e[0] + e[1]) return 0;
+      return selected === 2 ? centsAt(e, tick) : 1;
+    });
+    const state = selected === 0 ? [frame, ...hits] : selected === 1 ? [frame]
+      : selected === 2 ? [...indices, ...hits] : [y];
+    const key = selected + ':' + state.join(',');
+    if (lastFrame === key) return;
+    lastFrame = key;
+    ctx.clearRect(0, 0, 480, 224);
+    if (selected === 0) rhythm(step, hits);
+    if (selected === 1) {
+      if (!rings) {
+        rings = new Image();
+        rings.onload = () => { lastFrame = null; if (parts.hidden) show(position); };
+        rings.src = 'site/controls/loop.png?v=21.1';
+      }
+      if (rings.complete && rings.naturalWidth) {
+        ctx.drawImage(rings, frame % 8 * 100, Math.floor(frame / 8) * 100,
+                      100, 100, 190, 25, 100, 100);
+      }
+    }
+    if (selected === 2) trace(tick, indices);
+    if (selected === 3) {
+      rect(14, 100, 452, 22, 'black');
+      rect(20, 109, 440, 3, '#364850');
+      rect(240, 109, y - 240, 3, '#ff694a');
+      dot(y, 110, 6, 'white');
+    }
+  }
+
+  // The background only changes when a setting changes. The canvas
+  // above it follows the performance even when the knobs stay still.
   function showControls(tick) {
     let change = 0;
     if (selected === 0 && (track === 'seven' || track === 'five')) {
@@ -159,6 +272,7 @@ function makePartsView(root, scores, mixer) {
       if (track === 'tide' && tick >= 768) change = 768;
     }
     const name = track + '-t' + (selected + 1) + (change ? '-' + change : '');
+    animate(tick);
     if (image === name) return;
     image = name;
     display.src = 'site/controls/' + name + '.png?v=21';
@@ -204,6 +318,7 @@ function makePartsView(root, scores, mixer) {
     buttons[0].setAttribute('aria-pressed', String(showRoll));
     buttons[1].setAttribute('aria-pressed', String(!showRoll));
     head.classList.toggle('settings', !showRoll);
+    lastFrame = null;
     show(position);
     if (score) updateMix();
   }
@@ -212,6 +327,7 @@ function makePartsView(root, scores, mixer) {
     track = key.replace(/-session$/, '');
     piece = title;
     position = 0;
+    lastFrame = null;
     buttons[0].textContent = score.drums ? 'Drum grid' : 'Piano roll';
     get('.instrument').textContent = score.drums ? 'Drum' : 'Synth';
     const screens = ['Rhythm', 'Loop', score.drums ? 'Expression' : 'Melody', 'Motion'];
@@ -233,7 +349,7 @@ function makePartsView(root, scores, mixer) {
   buttons[0].onclick = () => changeView(true);
   buttons[1].onclick = () => changeView(false);
   document.addEventListener('visibilitychange', () => show(position));
-  reduce.addEventListener('change', () => show(position));
+  reduce.addEventListener('change', () => { lastFrame = null; show(position); });
   [...keys.children].forEach((button, i) => {
     button.onclick = () => selectScreen(i);
   });
