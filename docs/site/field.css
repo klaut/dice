@@ -141,6 +141,12 @@ details+.links {border:0;padding-top:0}
 .links a {display:flex;justify-content:space-between;align-items:center;padding:12px 0}
 .links a+a {border-top:1px solid var(--line)}
 .links a:first-child {padding-top:0}
+.links .view-note {border-bottom:0;font-size:16px;color:var(--muted)}
+.links .view-note summary {padding:12px 0;font:inherit;letter-spacing:normal}
+.links .view-note summary:after {font-size:19px}
+.links .view-note summary:hover {color:var(--ink)}
+.links .view-note p {max-width:51ch;line-height:1.55;padding-bottom:6px}
+.links .view-note b {color:var(--ink)}
 footer {font-size:14px;color:var(--muted);border-top:1px solid var(--line);gap:20px;padding:30px 0 40px}
 details+footer,.mutable-fields footer {border:none}
 footer div {gap:14px}
@@ -217,7 +223,7 @@ footer .dots i {width:7px;height:7px}
  .steps .screen {max-width:375px}
 }
 
-/* Live Dice parts, with the original T1 screen one tap away. */
+/* Give the piano roll and the Visual controls the same frame. */
 .viewer {width:100%;max-width:480px;min-width:0;container-type:inline-size}
 .viewer [hidden] {display:none}
 .monitor .paper:has(.view-head:not([hidden])) {padding-block:32px 37px}
@@ -231,7 +237,7 @@ footer .dots i {width:7px;height:7px}
 .tempo {color:#535951;border-left:1px solid #bdbfb6;margin-left:12px;padding-left:12px}
 .settings .bar-count,.settings .tempo,.view-head:not(.settings) .instrument {display:none}
 .parts,.view-head:not([hidden]) ~ #controls .display {
-  width:100%;min-width:0;min-height:184px;aspect-ratio:2.46;object-fit:contain;
+  width:100%;min-width:0;min-height:184px;aspect-ratio:500 / 244;object-fit:contain;
 }
 .parts {
   display:grid;grid-template-columns:76px minmax(0,1fr) 38px;align-items:stretch;gap:11px;

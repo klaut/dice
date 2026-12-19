@@ -92,7 +92,7 @@ Press `T4`. Turn `orange` to **/1**. Click `blue` to open **Send**. Set `blue` t
 ## Save and load
 
 1. Press `shift` + `T2` for **Memory**. Release Shift.
-2. Turn `blue` to an **Empty** number and `ochre` to **save**.
+2. Turn `ochre` to **save**. Turn `blue` until **Slot** says **Empty**.
 3. Click `orange` once. Look for **Saved to** and the number. Press `T2` to return.
 
 ![Memory after saving pattern 3](pictures/saved.png)

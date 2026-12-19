@@ -1,7 +1,5 @@
 # Try Dice v21 beta
 
-Visual is the default. To try Classic, open **SYS → PACKS**, select **dice** with ochre and click it. Turn orange to change **Display**.
-
 Pick either Synth or Drum. You can do both if you like. See the [installation instructions](https://github.com/klaut/dice#install) and [quick start](https://github.com/klaut/dice/blob/main/manual.md).
 
 ## Synth · Three different sounds
@@ -64,3 +62,7 @@ On the computer, the roll matched a full redraw across 1,288 frames per instrume
 ### Visual and Classic on the Field
 
 With three independent Twine24 slots and Y controlling velocity, PERFS showed a sound peak of 84% in both runs. Dice’s screen peak was 13% in Visual and 22% in Classic. SMASH was active on the master. Over the full session the Field logged an 86.1% audio peak and no pack shutdowns. Changing the rhythm can make more notes land together. **High load** means Dice skipped an extra note. The next note can still play.
+
+## Compare the two views
+
+Press **Shift + COM**, then **T1**. Open **PACKS**, turn **ochre** to **dice** and click it. Turn **orange** to set **Display** to **Classic**. Choose **Visual** to switch back.

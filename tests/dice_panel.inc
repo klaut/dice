@@ -3,7 +3,8 @@
 static void firstLoop() {
     state.room = 0;
     page();
-    tab(2);
+    // The default is already Loop. A second T2 press would show Roll.
+    assert(pageId == LoopPage && !rollOpen);
     key(7, true);
     play(768);
     assert(starts[0] > 0 && !latch);
@@ -12,6 +13,7 @@ static void firstLoop() {
     int before = starts[0];
     play(768);
     assert(latch && !top && wasPlaying && starts[0] > before);
+    assert(pageId == LoopPage && !rollOpen);
     page("first-hold");
     tab(3);
     rawTurn(3, -2);

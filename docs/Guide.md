@@ -64,7 +64,7 @@ Hold **Shift** on any Drum page. The top line names the part you’re editing. I
 ![Drum shortcuts with Pulse selected, memory 1 and keys 2 and 7](screens/dice-kit-shift.png)
 
 - **Change a drum.** Hold **Shift**, turn **blue** to a part and click **grey**. Release Shift and tap a key. For **Alt pad**, tap two keys, A then B. To change B alone, hold **Shift**, click **orange**, release Shift and tap a key.
-- **Load a pattern.** Hold **Shift**. Turn **ochre** to your number under **Load**. Click **ochre** once, then release Shift. Loading replaces unsaved edits.
+- **Load a pattern.** Hold **Shift**. Turn **ochre** to your number above **Load**. Click **ochre** once, then release Shift. Loading replaces unsaved edits.
 
 Release Shift to use the regular knobs again. [See all four shortcuts](#drum--shift-shortcuts).
 
@@ -84,7 +84,7 @@ If your kit plays every hit at the same volume, try a velocity-sensitive kit or 
 
 ### Drum · 5. Repeat the groove
 
-On **T2**, turn **grey** to **8** and click **ochre** for **50**. If both switches say **Off**, click **blue** and **orange** once each for **On**. Blue repeats the rhythm choices. Orange repeats the accents. Backbeat already has a set rhythm, so listen to how the hat accents come around.
+On **T2**, turn **grey** to **8** and click **ochre** for **50**. If both arrows are crossed out, click **blue** and **orange** once each. Blue repeats the rhythm choices. Orange repeats the accents. Backbeat already has a set rhythm, so listen to how the hat accents come around.
 
 ![Drum Loop with both switches On, Déjà Vu 50 and Length 8](screens/dice-kit-play-repeat.png)
 
@@ -101,9 +101,9 @@ If the change is subtle, turn **grey** on Send to **+50** and click it to compar
 ### Drum · 7. Save and recall
 
 1. Press **Shift + T2**. Check that **Memory** says **Drum** at the top.
-2. Turn **blue** to a number marked **Empty**. Turn **ochre** until **Action** says **save**. If all eight are full, press **T2** to leave without overwriting a beat.
+2. Turn **ochre** to **save**, then turn **blue** until **Slot** says **Empty**. If all eight are full, press **T2** to leave without overwriting a beat.
 
-![Drum memory 1 ready to save. Check for save under Action and Empty under Slot.](screens/dice-kit-play-save.png)
+![Drum memory 1 is ready to save. Action shows save and Slot shows Empty.](screens/dice-kit-play-save.png)
 
 Click **orange** once. Look for **Saved to** and your number. If you see **Replace pattern?**, press **T2** to cancel and choose a different number.
 
@@ -129,7 +129,7 @@ Already changed the settings? [Restore the Synth starting settings](#synth-start
 
 ### Synth · 2. Play hands-free
 
-Press **T2** for **Loop**. Hold a piano key and click **grey** once. Look for **HOLD** at the top right, then let go of the key. The music keeps going.
+Stay on **Loop**. If you see the piano roll, press **T2** once. Hold a piano key and click **grey**. Look for **HOLD** at the top right, then let go of the key. The music keeps going.
 
 ![Loop with HOLD in the top right. Both repeat switches are off, so the music keeps changing.](screens/dice-first-hold.png)
 
@@ -161,7 +161,7 @@ Press **T2** for **Loop**. Turn **grey** to set Length to **4**. Leave **ochre**
 
 ### Synth · 6. Keep the melody too
 
-Click **orange** when you like the notes. Both switches now say **On**. Listen for the phrase coming around again.
+Click **orange** when you like the notes. The blue and orange arrows now show that both sides repeat. Listen for the phrase coming around again.
 
 ![Both rhythm and melody repeat with Déjà Vu at 50](screens/dice-first-repeat.png)
 
@@ -171,18 +171,18 @@ Want a different tune over the same rhythm? Click **orange** once to let the not
 
 ### Synth · 7. Save your loop
 
-On **T2**, click **grey** to stop if **HOLD** is showing. Press **Shift + T2** and release Shift. If you already see **Memory** and the numbers **1–8**, stay there.
+On **T2**, click **grey** to stop if **HOLD** is showing. Press **Shift + T2** and release Shift. Look for the eight squares above **Memory**.
 
-1. **Turn blue** until **Slot** at the bottom right says **Empty**. If you see three dots, wait a moment. If all eight slots say **Saved**, press **T2** to go back without replacing a pattern.
-2. **Click ochre** until **Action** says **save**.
+1. Turn **ochre** until **Action** says **save**.
+2. Turn **blue** until **Slot** in the third column says **Empty**. If all eight slots say **Saved**, press **T2** to leave your patterns as they are.
 
-![Ready to save. Action says save under the second knob. Slot says Empty under the fourth.](screens/dice-first-save.png)
+![Memory 1 is empty. The second column shows save. The third shows Empty.](screens/dice-first-save.png)
 
 When you see **save** and **Empty** together, **click orange once**. Dice stays on Memory. A blue tick and **Saved to 1** confirm the save if you chose number 1.
 
 ![A blue tick and Saved to 1 appear for three seconds](screens/dice-first-saved.png)
 
-After three seconds the knobs come back. **Saved** under Slot means this number holds a pattern. Press **T2** to go back to Loop.
+The controls return after three seconds. When **Slot** says **Saved**, that memory holds a pattern. Press **T2** to go back to Loop.
 
 If you see **Replace pattern?** instead, that slot already has a pattern. Press **T2** to cancel.
 
@@ -190,9 +190,9 @@ If you see **Replace pattern?** instead, that slot already has a pattern. Press 
 
 Hold **Shift**, turn **ochre** to the number you saved and click **ochre**. Release Shift. When you see **Loaded**, hold a key to play. Choose the same synth for the same sound, or try a different synth with your loop.
 
-**Forgot the number?** Press **Shift + T2** and release Shift. The underlined numbers contain patterns. Choose one with **blue**, set **Action** to **load** with **ochre** and click **orange**.
+**Forgot the number?** Press **Shift + T2** and release Shift. Turn **ochre** to **load**. Turn **blue** until **Slot** says **Saved**, then click **orange**.
 
-![Ready to load. The first number has a line beneath it. Action says load and Slot says Saved.](screens/dice-first-load.png)
+![Ready to load memory 1. Action shows load and Slot shows Saved.](screens/dice-first-load.png)
 
 ### Synth · Hold Shift for shortcuts
 
@@ -311,7 +311,7 @@ Each part normally gets a new X value when it hits. A busy hat can cycle through
 
 ### 5. Save and come back
 
-1. Press **Shift + T2**, release Shift and check that **Drum** appears at the top. Turn **blue** to a number marked **Empty**. Choose **save** with **ochre**, then click **orange**. If you see **Replace pattern?**, press **T2** to cancel and choose another number.
+1. Press **Shift + T2**, release Shift and check that **Drum** appears at the top. Choose **save** with **ochre**, turn **blue** until **Slot** says **Empty**, then click **orange**. If you see **Replace pattern?**, press **T2** to cancel and choose another number.
 2. Look for **Saved to** and your number. After three seconds the controls come back.
 3. To recall it later, choose the same kit. Open Dice in Drum, press **Shift + T2**, choose your number with **blue**, select **load** with **ochre** and click **orange**. Hold a key to play.
 
@@ -338,7 +338,7 @@ Hold **Shift** on a Drum page. The four knobs now control the selected part and 
 
 Count keys from the left, including black keys. Changing a pad picks another sound in the same kit. Save the pattern to keep your edits.
 
-**To switch patterns**, hold **Shift**. Turn **ochre** to your number under **Load**. Click **ochre** once and release Shift. The new beat comes in on the next pulse. Save any edits you want to keep first.
+**To switch patterns**, hold **Shift**. Turn **ochre** to your number above **Load**. Click **ochre** once and release Shift. The new beat comes in on the next pulse. Save any edits you want to keep first.
 
 The bottom row lists the four pages. Hold **Shift** and press **T1** for Timing, **T2** for Memory, **T3** for Input or **T4** for Routing.
 
@@ -499,7 +499,7 @@ The same shortcut takes **Coin toss** to **Separate** and **Drums** to **Rests**
 
 ### Shift + T1 · Timing
 
-![Gate length and variation for Main and Answer above the fixed Pulse length](screens/dice-timing.png)
+![Timing shows the clock source, range, gate length and variation](screens/dice-timing.png)
 
 - **Blue · Clock.** **Field** follows the Field’s tempo. **Free** sets a separate tempo on T1 with blue, from 20 to 300 BPM, starting at 120. Keep the sequencer enabled either way.
 - **Click blue · Beat.** Each click tries the next [beat](#try-a-beat). The name appears at the top. Stop at **Beat off** to go back to your rhythm.
@@ -521,7 +521,7 @@ Range changes the speed of all three parts together. With the Field in 4/4, you 
 
 **Hear both rhythms together.** Use a short polyphonic sound. On **Shift + T4** mute Main and set Pulse and Answer to **current** at octaves **0** and **+1**. Use Random on **Shift + T3**. On **T3** set Spread to **0** and Bias to **50**. Leave Range at **x1** and turn **T1 Bias to 30**. Hold C. Pulse plays three low notes while Answer plays two high ones. [Try a beat](#try-a-beat).
 
-![The Timing list shows 2:3 between 3:5 and 3:4](screens/dice-picker-range.png)
+![Timing with Range set to 2:3](screens/dice-picker-range.png)
 
 | Setting | What you hear at 1/4 |
 |---|---|
@@ -542,13 +542,13 @@ Try **3:2** for triplets or **7:8** for a phrase that comes back into line after
 1. On **T1**, turn blue to **1/8**. Hold a key.
 2. Press **Shift + T1**, let go of Shift and click **blue** three times from **Beat off**. Stop at **Tresillo**. Count **one two three, one two three, one two**.
 3. Press **T1** and turn **ochre**. Start at **50**. Turn left to leave more space or right for extra hits.
-4. While **Beat** appears under the orange number, click **orange** once to recall the mode you used before picking a beat. To choose a specific mode, turn **orange** until its name appears at the top.
+4. While the orange control says **Beat**, click **orange** once to recall the mode you used before picking a beat. To choose a specific mode, turn **orange** until its name appears at the top.
 
 Read the name at the top of **T1**. **Drums** and **Ratios** are rhythm modes. **Tresillo** and **Seven** are beats. To pick a beat, press **Shift + T1**, release Shift and click **blue** until its name appears. Turning orange on T1 returns to the rhythm modes.
 
-![Tresillo with three blue hits on Main and two orange hits on Answer](screens/dice-beat-tresillo.png)
+![Timing with the Tresillo beat selected and Range at x1](screens/dice-beat-tresillo.png)
 
-The blue row shows **Main** and the orange row shows **Answer** at the current Bias setting. **Pulse** keeps every step. On **Shift + T4**, give Answer a sound in Synth or a key in Drum. The beats work with the sound, pitches, routing and effects you already have.
+The blue row shows **Main** and the ochre row shows **Answer** at the current Bias setting. **Pulse** keeps every step. On **Shift + T4**, give Answer a sound in Synth or a key in Drum. The beats work with the sound, pitches, routing and effects you already have.
 
 | Beat | What to listen for at 50 |
 |---|---|
@@ -568,7 +568,7 @@ These are original Dice rhythms inspired by the density control on Grids. They r
 
 **Synth** · **X Melody** repeats the pitches each part chooses.
 
-![An eight-step loop in Synth](../pictures/play-loop.png)
+![A four-step loop in Synth](../pictures/play-loop.png)
 
 In **Visual**, the two centre bars dim when both switches are off. Déjà Vu and Length have no effect until you switch on t or X. The number in the ring gives the length. The white dot follows the rhythm, or X when only X repeats. Grey lines show recent jumps. With a fixed beat and X off, the ring shows the length of the beat.
 
@@ -619,9 +619,9 @@ You can also press the knob and keep it still. When **Hold to lock** changes to 
 
 ![Hold blue for the rhythm or orange for the melody until you see Release to lock](screens/dice-hold-lock.png)
 
-**Lock both together.** Start with both switches on **Off** or **On**. Press **blue** and **orange** together. Wait for **Release both to lock**, then let go of both knobs. Each switch should say **Lock**. Click either knob once to let that side follow Déjà Vu again.
+**Lock both together.** Start with both switches on **Off** or **On**. Press **blue** and **orange** together. Wait for **Release both to lock**, then let go of both knobs. A padlock appears on each side of the ring. Click either knob once to let that side follow Déjà Vu again.
 
-![Both switches still say Off while you hold the knobs. They change to Lock when you let go.](screens/dice-hold-both.png)
+![Release both knobs to turn the crossed arrows into padlocks.](screens/dice-hold-both.png)
 
 **Grey · Length** sets how many choices each part remembers. The original lengths are **1–8, 10, 12, 14 and 16**. For every length from 1 to 16, open **Shift + T3** and turn **orange** to **1–16**.
 
@@ -629,7 +629,7 @@ If Length is 4 and Main plays twice in four pulses, it takes eight pulses to hea
 
 ### Shift + T2 · Memory
 
-**Quick load** works in both Drum and Synth. Hold **Shift**, turn **ochre** to the number under **Load** and click **ochre** once. Release Shift. Turning the knob only selects a number. Loading replaces unsaved edits. If Dice says **Empty memory**, the current pattern keeps playing.
+**Quick load** works in both Drum and Synth. Hold **Shift**, turn **ochre** to the number above **Load** and click **ochre** once. Release Shift. Turning the knob only selects a number. Loading replaces unsaved edits. If Dice says **Empty memory**, the current pattern keeps playing.
 
 **Changed your mind?** If the screen still says **Loading** or **On beat**, release Shift and click **blue** to cancel. The current pattern keeps playing with the same Hold and Y settings.
 
@@ -637,24 +637,24 @@ If Length is 4 and Main plays twice in four pulses, it takes eight pulses to hea
 
 **Drum** · Check for **Drum** at the top before you save. Each memory keeps the three key assignments and their X actions. [Save a beat](#drum--7-save-and-recall).
 
-![Memory in Drum shows Drum above the eight numbers](screens/dice-kit-play-save.png)
+![Drum appears at the top. Blue selects one of eight memories.](screens/dice-kit-play-save.png)
 
 **Synth** · The following pictures show the separate bank for tunes. Each memory keeps its scale, transpose, sound assignments and choice of Original or Shared Steps. [Save a tune](#synth--7-save-your-loop).
 
-![A short line under a memory number means it already holds a pattern](screens/dice-memory.png)
+![The blue square marks memory 1. The tick above Saved means it contains a pattern.](screens/dice-memory.png)
 
-Synth and Drum each have eight memories. In Drum the **expression** option replaces **notes** for Restart and New. Each number from 1 to 8 holds one pattern. Turn **blue** to move the highlight. A short line under a number means it’s in use. Look under **Slot** on the right for the selected number’s status. Wait for **…** to clear.
+Synth and Drum each have eight memories. Turn **blue** to move the blue square. A dash inside a square marks a saved pattern. For **load** and **save**, the third column shows **Saved** or **Empty**. If you see three dots, wait a moment.
 
 ![An unused memory. The initial action is load, so pick save before clicking orange.](screens/dice-first-empty.png)
 
-Choose a number with **blue**. Turn or click **ochre** to pick an action. Click **orange** to do it. Click **blue** to go back. Grey appears only for **Restart** and **New**.
+Choose a number with **blue**. Turn or click **ochre** to pick an action. Click **orange** to do it. Click **blue** to go back. For **Restart** and **New**, use **grey** to choose what to reset.
 
 | Action | What it does |
 |---|---|
 | **Save** | Keep the pattern, positions, controls, assignments and Send. Choose **Empty** to keep an existing pattern safe. |
 | **Load** | Bring back that pattern. During playback it starts on the next t2 pulse. To cancel while **Loading** or **On beat** is on screen, release Shift and click **blue**. When stopped, hold a key to play. |
-| **Restart** | Take the current loop back to the beginning. Use grey to choose **rhythm**, **notes** (Drum calls this **expression**) or **both**. Click orange once. |
-| **New** | Give Dice fresh choices with the same knob settings. Use grey to choose **rhythm**, **notes** (Drum calls this **expression**) or **both**. Click orange twice to confirm. |
+| **Restart** | Take the current loop back to the beginning. Use grey to choose **rhythm**, **notes** (**Hits** in Drum) or **both**. Click orange once. |
+| **New** | Give Dice fresh choices with the same knob settings. Use grey to choose **rhythm**, **notes** (**Hits** in Drum) or **both**. Click orange twice to confirm. |
 
 **Restart** and **New** change what you hear. Your saved patterns stay as they were. If Repeat is off, Dice can still pick different notes after Restart. With a fixed beat selected, New keeps the beat. To change it, click blue on Timing.
 
@@ -674,9 +674,9 @@ When X follows the parts or one of the t rhythms, restarting the rhythm also res
 
 ![After reopening Memory, Action still says save and Slot says Saved](screens/dice-first-check.png)
 
-**Saved** under Slot means the selected memory contains a pattern. **Save** under Action tells you what orange would do next. To hear the pattern, choose **load**, click orange and watch for **Loaded** on Loop.
+**Slot** shows whether this memory holds a pattern. **Action** tells you what clicking orange will do. To hear the pattern, choose **load**, click orange and watch for **Loaded** on Loop.
 
-![Loaded appears above the four knobs on Loop when the pattern is ready](screens/dice-first-loaded.png)
+![Loaded appears above the ring on Loop when the pattern is ready](screens/dice-first-loaded.png)
 
 Memories remember slot numbers. The sounds and effects live in those slots on the Field. A row set to **current** follows the sound you select. Hold starts off when you turn the Field on.
 
@@ -774,7 +774,7 @@ With Steps at **75**, each part uses the following value.
 
 Dice remembers the setting when you save a Synth pattern. New setups and memories from earlier versions start on **Original Steps**. In **Keys**, all three parts already follow Steps. Switch back to Random to see your previous setting. **Drum** keeps its own expression controls.
 
-The **Original** label under the orange knob refers to loop lengths. Leave it alone when changing Steps. **Shift + click ochre** loads a pattern, so release Shift before you click.
+The orange **Lengths** control shows **Original** or **1–16**. Leave it alone when changing Steps. **Shift + click ochre** loads a pattern, so release Shift before you click.
 
 ### Play a chord
 
@@ -822,7 +822,7 @@ Hold **Shift** on a main Synth page. The top line gives the scale name. Here **3
 | **Grey** · Transpose | Move the notes up or down in semitones, up to two octaves. | Return to **0**. |
 | **Orange** · Tool | Choose **Edit** to change the current scale or **Learn** to play in a new one. | Open the selected tool. Release Shift to use it. |
 
-**To load a pattern**, hold **Shift**, turn **ochre** to your number under **Load** and click **ochre** once. Release Shift. The tune resumes from its saved position on the next pulse. Drum has its [own shortcuts and memories](#drum--shift-shortcuts).
+**To load a pattern**, hold **Shift**, turn **ochre** to your number above **Load** and click **ochre** once. Release Shift. The tune resumes from its saved position on the next pulse. Drum has its [own shortcuts and memories](#drum--shift-shortcuts).
 
 ### Transpose
 
@@ -984,7 +984,7 @@ For example, set **X3 → fx orange**. Higher Answer notes now push the knob up.
 
 ![A change of +15 raises a knob from 50 to 65](screens/dice-solo-send.png)
 
-If the knob starts at 50, a reading of **+15** puts it at 65. Reverse the depth and the same input gives **−15**, or 35. The number above **Zero** sets the strength. The moving number shows what you’re hearing now.
+If the knob starts at 50, a reading of **+15** puts it at 65. Reverse the depth and the same input gives **−15**, or 35. The number above **Depth** sets the strength. The moving number shows what you’re hearing now.
 
 ## Shift + T4 · Routing
 
@@ -1362,7 +1362,7 @@ At Length 1 a repeating part has only one choice. Turn up Length or turn that si
 |---|---|
 | **Loading** | Dice is reading the pattern. Release Shift and click blue to cancel. |
 | **On beat** | The pattern is ready for the next pulse. Release Shift and click blue to keep the current pattern playing. |
-| **Empty memory** | Choose a number with a line beneath it. |
+| **Empty memory** | On Memory, turn ochre to load and blue to a slot marked Saved. |
 | **Pick a note / Play two notes** | Edit needs one note. Learn needs at least two different notes within the octave. |
 | **Bank full** | Pick an existing custom slot only if you want to replace its scale. |
 | **Exit disk mode** | Finish file transfers and leave disk mode before saving or loading. |

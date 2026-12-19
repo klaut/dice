@@ -161,7 +161,7 @@ function makePartsView(root, scores, mixer) {
     const name = track + '-t' + (selected + 1) + (change ? '-' + change : '');
     if (image === name) return;
     image = name;
-    display.src = 'site/controls/' + name + '.png';
+    display.src = 'site/controls/' + name + '.png?v=21';
     const details = [
       score.drums ? 'Rate, Bias, Jitter, Beat' : 'Rate, Bias, Jitter, ' + (track === 'rain' ? 'Beat' : 'Mode'),
       't Rhythm, Déjà Vu, Length, ' + (score.drums ? 'X Hits' : 'X Melody'),
@@ -239,6 +239,12 @@ function makePartsView(root, scores, mixer) {
   });
   keys.hidden = false;
   head.hidden = false;
-  changeView(true);
+  // A link to the control panel should open the screen it points to.
+  changeView(location.hash !== '#controls');
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#controls' || location.hash === '#parts') {
+      changeView(location.hash === '#parts');
+    }
+  });
   return {load, show, disableMix() {mixer = null; resetMix()}};
 }

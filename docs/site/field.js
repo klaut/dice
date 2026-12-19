@@ -1,3 +1,12 @@
+function showViewNote() {
+  if (location.hash === '#classic') {
+    const note = document.getElementById('classic');
+    if (note) note.open = true;
+  }
+}
+showViewNote();
+window.addEventListener('hashchange', showViewNote);
+
 // Without JavaScript the pages still show the guide and a native audio player.
 const modes = document.querySelectorAll('.modes button');
 function showGuide(id) {
@@ -121,7 +130,7 @@ function setUpPlayer(root) {
       const img = get('.display');
       if (!parts) {
         img.alt = 'Rhythm settings for ' + title;
-        img.src = 'site/controls/' + key.replace(/-session$/, '') + '-t1.png';
+        img.src = 'site/controls/' + key.replace(/-session$/, '') + '-t1.png?v=21';
       }
       get('.error').textContent = '';
     }

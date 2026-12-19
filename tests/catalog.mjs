@@ -28,6 +28,11 @@ const get=async url=>{
   return new Response(file);
 };
 const manual=await C.downloadManual(entry,get);
+// Keep the display preference out of the playing instructions.
+const viewNote = card => JSON.stringify(card).includes("Classic view");
+assert(viewNote(manual.cards.at(-1)));
+assert(!manual.cards.slice(0,-1).some(viewNote));
+
 assert.equal(manual.pictures.length,8);
 for(const pic of manual.pictures)await C.downloadManualPicture(entry,pic,get);
 assert.equal(manual.cards.length,10);
