@@ -3,7 +3,8 @@
 function makePartsView(root, scores, mixer) {
   const get = selector => root.querySelector(selector);
   const head = get('.view-head'), parts = get('#parts'), controlsView = get('#controls');
-  const buttons = head.querySelectorAll('button');
+  const controlsButton = head.querySelector('[aria-controls="controls"]');
+  const partsButton = head.querySelector('[aria-controls="parts"]');
   const keys = get('.t-keys'), display = get('.display');
   let track, piece, selected = 0, image;
   const playhead = get('.playhead'), counter = get('.bar-count');
@@ -221,10 +222,30 @@ function makePartsView(root, scores, mixer) {
       }
     }
   }
+  // Dice records Y as a horizontal position. The centre is always zero,
+  // even when Bias favours one side or the example only uses part of the range.
+  function motion(x) {
+    const zero = 240, negative = colours[0], positive = colours[2];
+    rect(0, 99, 480, 25, 'black');
+    rect(24, 109, 432, 4, '#41535c');
+    rect(zero, 109, x - zero, 4, x < zero ? negative : positive);
+    // Keep the signs and zero outside the path of the moving dot.
+    rect(2, 109, 14, 4, negative);
+    rect(464, 109, 14, 4, positive);
+    rect(469, 104, 4, 14, positive);
+    rect(zero - 4, 82, 8, 17, 'white');
+    rect(zero - 7, 85, 14, 11, 'white');
+    rect(zero - 4, 85, 8, 11, 'black');
+    rect(zero - 2, 101, 4, 21, 'white');
+    dot(x, 111, 8, 'black');
+    dot(x, 111, 6, 'white');
+  }
+
   function animate(tick) {
     if (!ctx || !score.steps) return;
-    canvas.hidden = reduce.matches;
+    canvas.hidden = reduce.matches && selected !== 3;
     if (canvas.hidden) return;
+    if (reduce.matches) tick = 0; // Keep the labelled Y scale still.
     const [, step, frame] = score.steps[at(score.steps, tick)];
     const y = selected === 3 ? score.y[at(score.y, tick)][1] : 0;
     // Each view repaints only when its visible values change.
@@ -253,12 +274,7 @@ function makePartsView(root, scores, mixer) {
       }
     }
     if (selected === 2) trace(tick, indices);
-    if (selected === 3) {
-      rect(14, 100, 452, 22, 'black');
-      rect(20, 109, 440, 3, '#364850');
-      rect(240, 109, y - 240, 3, '#ff694a');
-      dot(y, 110, 6, 'white');
-    }
+    if (selected === 3) motion(y);
   }
 
   // The background only changes when a setting changes. The canvas
@@ -280,7 +296,7 @@ function makePartsView(root, scores, mixer) {
       score.drums ? 'Rate, Bias, Jitter, Beat' : 'Rate, Bias, Jitter, ' + (track === 'rain' ? 'Beat' : 'Mode'),
       't Rhythm, Déjà Vu, Length, ' + (score.drums ? 'X Hits' : 'X Melody'),
       'Spread, Bias, Steps, ' + (score.drums ? 'Range' : 'Octaves'),
-      'Spread, Bias, Steps, Y rate'
+      'Spread, Bias, Steps, Y rate. Y is zero at the centre, negative to the left and positive to the right'
     ];
     display.alt = piece + ', ' + keys.children[selected].getAttribute('aria-label') + '. ' + details[selected] + '.';
   }
@@ -315,8 +331,8 @@ function makePartsView(root, scores, mixer) {
   function changeView(showRoll) {
     parts.hidden = !showRoll;
     controlsView.hidden = showRoll;
-    buttons[0].setAttribute('aria-pressed', String(showRoll));
-    buttons[1].setAttribute('aria-pressed', String(!showRoll));
+    controlsButton.setAttribute('aria-pressed', String(!showRoll));
+    partsButton.setAttribute('aria-pressed', String(showRoll));
     head.classList.toggle('settings', !showRoll);
     lastFrame = null;
     show(position);
@@ -328,7 +344,7 @@ function makePartsView(root, scores, mixer) {
     piece = title;
     position = 0;
     lastFrame = null;
-    buttons[0].textContent = score.drums ? 'Drum grid' : 'Piano roll';
+    partsButton.textContent = score.drums ? 'Drum grid' : 'Piano roll';
     get('.instrument').textContent = score.drums ? 'Drum' : 'Synth';
     const screens = ['Rhythm', 'Loop', score.drums ? 'Expression' : 'Melody', 'Motion'];
     screens.forEach((label, i) => {
@@ -346,8 +362,8 @@ function makePartsView(root, scores, mixer) {
     resetMix();
     selectScreen(selected);
   }
-  buttons[0].onclick = () => changeView(true);
-  buttons[1].onclick = () => changeView(false);
+  controlsButton.onclick = () => changeView(false);
+  partsButton.onclick = () => changeView(true);
   document.addEventListener('visibilitychange', () => show(position));
   reduce.addEventListener('change', () => { lastFrame = null; show(position); });
   [...keys.children].forEach((button, i) => {

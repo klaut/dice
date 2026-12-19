@@ -27,16 +27,44 @@ try {
     }
   };
   await page.locator('.view-head').waitFor();
+  const views = page.locator('.views button');
+  assert.deepEqual(await views.allTextContents(), ['Controls', 'Piano roll']);
   assert.equal(await page.getAttribute('button[aria-controls=controls]', 'aria-pressed'), 'true');
   assert.equal(await tabs.first().getAttribute('aria-pressed'), 'true');
   assert(await page.locator('#parts').isHidden());
+  await views.first().focus();
+  await page.keyboard.press('Tab');
+  assert(await views.last().evaluate(el => el === document.activeElement));
+  await page.keyboard.press('Enter');
+  assert(await page.locator('#parts').isVisible());
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Space');
   await canvas.waitFor();
   for (let i = 0; i < 4; i++) {
     await page.selectOption('.pick select', {index:i});
     const title = await page.innerText('.pick option:checked');
+    assert.deepEqual(await views.allTextContents(), ['Controls', i === 1 ? 'Drum grid' : 'Piano roll']);
     assert.equal(await tabs.nth(2).getAttribute('aria-label'), i === 1 ? 'T3 Expression' : 'T3 Melody');
     for (let view = 0; view < 4; view++) {
       await screen(view);
+      if (view === 3) {
+        // At the first tick the drum example is negative, Night swim is
+        // centred, and the other two examples are positive.
+        const meter = await canvas.evaluate(c => {
+          const ctx = new OffscreenCanvas(c.width, c.height).getContext('2d', {willReadFrequently:true});
+          ctx.drawImage(c, 0, 0);
+          const colour = (x, y) => {
+            const [r, g, b] = ctx.getImageData(x, y, 1, 1).data;
+            if (Math.min(r, g, b) > 230) return 'white';
+            if (b > 200) return 'blue';
+            if (r > 200) return 'orange';
+            return 'track';
+          };
+          return [colour(240, 83), colour(200, 111), colour(280, 111), colour(240, 111)];
+        });
+        assert.deepEqual(meter, ['white', i === 1 ? 'blue' : 'track',
+          i === 0 || i === 2 ? 'orange' : 'track', 'white'], title + ' Y scale');
+      }
       const frames = new Map();
       for (const position of [0,49,96,147,255,318,535,709,895,987,318,0]) {
         await seek(position);
@@ -70,6 +98,9 @@ try {
   }
   for (const width of [320,390,768,1280]) {
     await page.setViewportSize({width,height:840});
+    assert(await views.evaluateAll(([controls, parts]) =>
+      controls.getBoundingClientRect().right <= parts.getBoundingClientRect().left
+    ), 'Controls should be on the left at ' + width);
     assert(await canvas.evaluate(c => {
       const img = document.querySelector('#controls img');
       return JSON.stringify(img.getBoundingClientRect()) === JSON.stringify(c.getBoundingClientRect())
@@ -79,6 +110,13 @@ try {
   await page.emulateMedia({reducedMotion:'reduce'});
   await canvas.waitFor({state:'hidden'});
   assert(await page.locator('#controls img').isVisible());
+  await screen(3);
+  await canvas.waitFor();
+  const still = await snapshot();
+  await seek(500);
+  assert.equal(await snapshot(), still, 'Y moved with reduced motion enabled');
+  await screen(0);
+  await canvas.waitFor({state:'hidden'});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await canvas.waitFor();
   // Open a fresh document to exercise the initial view as well as hash changes.
