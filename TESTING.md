@@ -1,10 +1,12 @@
-# Try Dice v21 locally
+# Try Dice v21 beta
 
-For the three-slot test on Open Field 0.54, use **Add your own** to select the local files **dice.pack v21** and **twine24.pack v18**. Keep the installed copies in place until you send the new ones.
+Visual is the default. To try Classic, open **SYS → PACKS**, select **dice** with ochre and click it. Turn orange to change **Display**.
 
 Pick either Synth or Drum. You can do both if you like. See the [installation instructions](https://github.com/klaut/dice#install) and [quick start](https://github.com/klaut/dice/blob/main/manual.md).
 
 ## Synth · Three different sounds
+
+Use Open Field 0.54 for this comparison. Start with the tape stopped and master effects bypassed, including SMASH.
 
 1. Select three spare Synth slots and put a different sound in each. For three Twine24 sounds, use v18. Select the first slot again. Start with short releases and bypass effects.
 2. In Dice, press **Shift + T4** and release Shift. Turn **blue** to select each part and **ochre** to choose its sound. Set Main to **current**, Pulse to your second slot and Answer to your third.
@@ -49,7 +51,7 @@ For a performance reading, open **Shift + COM → T1**, select **PERFS** and cli
 
 ## What we tested
 
-In the v21 desktop test, the three slots played all 104 notes in After the Rain. The pitch, duration and velocity of every note matched the demo. The test uses stand-ins for the Field’s note queues. A three-slot hardware test is still pending.
+In the v21 desktop test, the three slots played all 104 notes in After the Rain. The pitch, duration and velocity of every note matched the demo. The test uses stand-ins for the Field’s note queues.
 
 ### Version 20
 
@@ -58,3 +60,7 @@ On an OP-1 Field running Open Field 0.53, three parts shared Twine24 in Synth an
 We’d like more feedback on changing beats in Drum. Start a beat with Hold on. From the roll, hold **Shift** and click **ochre** to load another saved beat. Did the roll return? Did the new beat pick up where the last one left off?
 
 On the computer, the roll matched a full redraw across 1,288 frames per instrument. We also tested 64 pattern changes per instrument with Hold and Y on. All four example performances produced the same notes and timing as v19.
+
+### Visual and Classic on the Field
+
+With three independent Twine24 slots and Y controlling velocity, PERFS showed a sound peak of 84% in both runs. Dice’s screen peak was 13% in Visual and 22% in Classic. SMASH was active on the master. Over the full session the Field logged an 86.1% audio peak and no pack shutdowns. Changing the rhythm can make more notes land together. **High load** means Dice skipped an extra note. The next note can still play.

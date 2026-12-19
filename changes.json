@@ -2,10 +2,15 @@
   "changes": [
     {
       "version": 21,
-      "date": "2026-12-17",
+      "date": "2026-12-19",
       "items": [
+        "Visual is the new default view. Follow the rhythm on T1 and the current step around the loop on T2. Dice keeps your saved display setting.",
+        "To switch back to Classic, press Shift + COM, then T1. Open PACKS. Turn ochre to dice and click it. Turn orange to set Display to Classic.",
         "Dice uses less CPU while three synths play. The current sound can be on any part.",
-        "If the Field is close to its limit, Dice can skip a new note on an extra slot. The other parts stay in time."
+        "If the Field is close to its limit, Dice can skip a new note on an extra slot. The other parts stay in time.",
+        "The bottom row shows the active page. An orange arrow marks a Shift page.",
+        "On T2, the Déjà Vu and Length bars dim when both loop switches are off.",
+        "In Drum Routing, click grey and tap a key for any part. For Alt pad, tap two keys in order."
       ]
     },
     {

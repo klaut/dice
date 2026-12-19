@@ -154,6 +154,33 @@ static void drumTests() {
     tab(1); page("kit-rhythm");
     tab(3); page("kit-x");
     tab(4,true); page("kit-first");
+    // All four actions use grey followed by a key. The first tap of a
+    // pair is provisional. Cancel must leave both original pads intact.
+    for (int mode : {Fixed, Accent, Tune, AltPad}) {
+        auto &r = p.out[0];
+        auto before = r;
+        rawTurn(1, mode - r.expression());
+        rawTurn(2, 23);
+        assert(r.pad == before.pad);
+        button(56);
+        rawTurn(2, -23);
+        assert(assignPad && !assignB);
+        kitTap(23);
+        if (mode == AltPad) {
+            assert(assignPad && assignB && r.pad == before.pad);
+            button(56);
+            assert(!assignPad && r.pad == before.pad && r.padB() == before.padB());
+            button(56);
+            kitTap(23);
+            rawTurn(2, -1);
+            rawTurn(3, 1, true);
+            assert(assignPad && assignB && r.pad == before.pad);
+            kitTap(22);
+            assert(r.padB() == 22);
+        }
+        assert(!assignPad && !top && r.pad == 23);
+        r = before;
+    }
     rawTurn(1,-1); button(56); kitTap(0); // Fixed kick
     assert(!assignPad && !top);
     rawTurn(0,1); rawTurn(1,2); page("picker-kit");
@@ -166,8 +193,9 @@ static void drumTests() {
     rawTurn(0,1); button(56); kitTap(4);
     rawTurn(0,-1);
     page("kit-routes"); page("kit-shift",true);
-    rawTurn(3,17,true); assert(p.out[1].padB()==23);
-    rawTurn(3,-17,true);
+    rawTurn(3,17,true); assert(p.out[1].padB()==6);
+    button(57,true); kitTap(23); assert(p.out[1].padB()==23);
+    button(57,true); kitTap(6); assert(p.out[1].padB()==6);
     button(56); kitTap(20); button(54);
     assert(!assignPad && part==2 && p.out[1].pad==1 && p.out[1].padB()==6);
     tab(3); page("kit-mixed");
@@ -399,8 +427,9 @@ static void drumTransport() {
     assert(p.drums() && p.model==tModes);
     rawTurn(0,1,true); rawTurn(1,1,true);
     assert(part==1 && slot==1 && !job && pageId==LoopPage);
+    Route beforeShift = p.out[1];
     rawTurn(2,3,true); rawTurn(3,5,true);
-    assert(p.out[1].pad==4 && p.out[1].padB()>=5 && !job);
+    assert(p.out[1].pad==beforeShift.pad && p.out[1].padB()==beforeShift.padB() && !job);
     button(54,true);
     assert(pageId==RoutePage && part==1);
     button(56,true); kitTap(1); assert(p.out[1].pad==1 && !top);

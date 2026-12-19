@@ -2,7 +2,6 @@
 // Included inside namespace dice. Use the two existing Picture records.
 // The pack stores no pixel buffers. A high bit separates the two designs.
 static constexpr unsigned visualBit = 1u << 29;
-static bool visual;
 static short samples[3][8];
 static unsigned countX[3];
 static unsigned lastEpoch = ~0u;
@@ -21,6 +20,13 @@ static void bars(void *c, int i, const char *name, int percent, int hot, const c
         }
         center(c, 60 + 120 * i, 128, str, colours[i], length(str) <= 6 ? 3 : 2);
     }
+}
+static __attribute__((noinline)) void loopBars(void *c, const Patch &p, int focus) {
+    if (focus != 2) center(c, 180, 132, "Deja vu", ochre, 2);
+    const bool off = p.follow[0] == Fresh && p.follow[1] == Fresh;
+    stripBar(c, 180, p.deja, off ? OP1F_COLOUR(128, 96, 48) : ochre);
+    if (focus != 3) center(c, 300, 132, "Length", grey, 2);
+    stripBar(c, 300, (p.length * 100) >> 4, off ? OP1F_COLOUR(112, 116, 120) : grey);
 }
 static const char *rangeLabel(const Patch &p) {
     static const char *const spans[] = {"2", "5", "10", "Low", "Mid", "High"};
@@ -68,12 +74,11 @@ static void shortcuts(void *c, const Patch &p, int hot) {
     for (int i = 0; i < 4; i++) {
         const char *word = i == 3 && !p.drums() ? (scaleAction ? "Learn" : "Edit")
                            : i == 0 && p.drums() ? origins[part + 1] : value[i];
-        center(c, 60 + 120*i, 80, word, i == hot ? colours[i] : white, 3);
-        center(c, 60 + 120*i, 112, labels[i], colours[i], 2);
+        center(c, 60 + 120*i, 91, word, i == hot ? colours[i] : white, 3);
+        center(c, 60 + 120*i, 132, labels[i], colours[i], 2);
     }
-    tabs(c, -1, true);
 }
-static void altPage(void *c, const Op1fFrame &f, int v, const Patch &p, int hot) {
+static void altPage(void *c, const Op1fFrame &f, int v, const Patch &p, int hot, bool sameRoute) {
     if (editing()) return;
     if (f.shift) {
         shortcuts(c, p, hot);
@@ -84,25 +89,12 @@ static void altPage(void *c, const Op1fFrame &f, int v, const Patch &p, int hot)
         return;
     }
     if (v == LoopPage) liveRing(c, p, hot);
-    if (v == NotesPage || v == MotionPage) {
-        box(c, 0, 0, 35, 26, 0);
-        textAt(c, 7, 8, v == NotesPage ? "T3" : "T4", grey);
-        if (v == NotesPage && p.drums() && !warningFrames && !job && !preview && !message) {
-            box(c, 35, 0, 378, 25, 0);
-            for (int i = 0; i < 3; ++i) {
-                const auto &r = p.out[i];
-                int x = 48 + i * 125;
-                textAt(c, x, 8, origins[i+1], ink[i]);
-                textAt(c, x+30, 8, !r.level ? "Mute" :
-                       r.expression() == AltPad ? "A/B" : exprNames[r.expression()], white);
-            }
-        }
+    if (v == NotesPage || v == MotionPage)
         xyView(c, p, v == MotionPage, hot);
-    }
     if (v == TimingPage) timeView(c, p);
     if (v == MemoryPage) memoryView(c, p);
     if (v == InputPage) inputView(c, p);
-    if (v == RoutePage) routeView(c, p);
+    if (v == RoutePage) routeView(c, p, sameRoute, op1f_frame_picture(&f) & 1);
     if (v == ScalePage || v == SendPage) {
         if (linkQuestion >= 0) return;
 
@@ -160,6 +152,63 @@ static void altPage(void *c, const Op1fFrame &f, int v, const Patch &p, int hot)
     }
 }
 
+// Clear the ink left by the last page, including temporary values. Most
+// pages have empty space between their header, diagrams and labels. On
+// Routing the selected row is opaque and will cover the previous picture.
+static void erasePanel(void *c, unsigned old, int previous, unsigned oldFocus, bool route) {
+    if (!(old & visualBit)) {
+        box(c, 0, 0, 480, 170, 0);
+        return;
+    }
+    const int v = old & 15;
+    const bool shifted = old & 16;
+    const int row = 27 + 32 * part;
+    auto erase = [&](int x, int y, int w, int h) {
+        if (!route || y >= row + 30 || y + h <= row) {
+            box(c, x, y, w, h, 0);
+            return;
+        }
+        // The new row runs from x=5 to 474 inclusive.
+        box(c, x, y, w, row - y, 0);
+        box(c, x, row + 30, w, y + h - row - 30, 0);
+        if (x < 5) box(c, x, y, 5 - x, h, 0);
+        if (x + w > 475) box(c, 475, y, x + w - 475, h, 0);
+    };
+    box(c, 8, 6, 464, 18, 0);
+    if (shifted) {
+        erase(10, 32, 460, 41);
+        for (int i = 0; i < 4; ++i)
+            erase(14 + 120 * i, 91, 92, 21);
+        box(c, 0, 132, 480, 14, 0);
+        return;
+    }
+    if (v == RhythmPage) {
+        erase(10, 28, 460, 33);
+        if (pegMode(previous)) erase(40, 82, 394, 20);
+        else erase(14, 61, 462, 54);
+    } else if (v == LoopPage) {
+        erase(191, 26, 99, 99);
+        erase(44, 59, 33, 33);
+        erase(404, 59, 33, 33);
+        if (oldFocus == 2) erase(121, 50, 54, 51);
+        if (oldFocus == 3) erase(308, 62, 61, 26);
+    } else if (v == TimingPage || v == MemoryPage || v == InputPage) {
+        erase(8, 30, 464, 54);
+        erase(0, 94, 480, 21);
+    } else if (v == RoutePage) {
+        erase(5, 27, 470, 94);
+        box(c, 0, 133, 480, 14, 0);
+        return;
+    } else if (v == NotesPage || v == MotionPage) {
+        erase(8, 34, 464, 60);
+        erase(15, 99, 450, 23);
+    } else {
+        erase(0, 25, 480, 101);
+    }
+    if (!oldFocus && v <= MotionPage) box(c, 0, 132, 480, 14, 0);
+    else box(c, 0, 126, 480, 23, 0);
+    box(c, 0, 156, 480, 3, 0);
+}
 // Use the base's retained picture. Only the little moving areas need to
 // change between turns. Confirmations and tools share Classic's redraw path.
 static __attribute__((noinline)) void paintVisual(const Op1fFrame *f, Picture &old, bool held,
@@ -176,11 +225,21 @@ static __attribute__((noinline)) void paintVisual(const Op1fFrame *f, Picture &o
     const unsigned flags = (warningFrames ? warning : 0) | (unsigned(message) << 4) |
         (unsigned(damaged) << 12) | (unsigned(assignPad) << 13) | (unsigned(used) << 14) |
         (unsigned(assignB) << 20) | (unsigned(status) << 21);
-    const unsigned bank = shift || view == MemoryPage ?
-        available | (unsigned(checkedSlots) << 8) | (unsigned(slot) << 16) : 0;
+    // Checking another empty slot in the background changes no pixels.
+    unsigned bank = shift || view == MemoryPage ? available | (unsigned(slot) << 16) : 0;
+    if (!shift && view == MemoryPage && command < Restart)
+        bank |= (checkedSlots & (1u << slot)) << 8;
     unsigned progress = focus << 26;
     int change = 0;
-    if (!shift) {
+    if (shift) {
+        // The shortcuts do not change when a T key changes the underlying
+        // page. Reuse the current picture unless a displayed control moved.
+        const auto &r = p.out[part];
+        progress = p.drums() ? unsigned(part | (r.pad << 2) | (r.padB() << 7))
+                             : keyMask(p.tuning) | (unsigned(p.transpose + 24) << 12) |
+                                   (unsigned(scaleAction) << 18);
+        change = p.scale;
+    } else {
         switch (view) {
         case RhythmPage:
             progress |= rhythmState(p, song().eg.rhythm, playing);
@@ -188,6 +247,15 @@ static __attribute__((noinline)) void paintVisual(const Op1fFrame *f, Picture &o
             break;
         case LoopPage:
             progress |= p.follow[0] | (p.follow[1] << 2);
+            // With Y or X routed to Repeat the arc can change between
+            // pulses. Track it without repainting the labels or switches.
+            if (p.mod == Repeat && p.depth) {
+                int amount = ringAmount(p, source(p));
+                // During Shuffle only observed jumps are drawn. A change
+                // in depth above the centre cannot move a jump in progress.
+                if (playing && pointerIndex >= 0 && amount > 50) amount = 51;
+                progress |= unsigned(amount) << 4;
+            }
             change = int(pointerCount);
             break;
         case NotesPage:
@@ -208,13 +276,24 @@ static __attribute__((noinline)) void paintVisual(const Op1fFrame *f, Picture &o
     bool full = !held || old.generation != gen || old.ui != ui || old.flags != flags ||
                 old.bank != bank || old.live != liveSlot || (old.progress >> 26) != focus;
     if (!full && old.progress == progress && old.change == change) return;
+    // A shortcut can change while both retained frames still show Shift.
+    if (shift) full = true;
     const unsigned dirty = progress ^ old.progress;
-    if (!full && view == RhythmPage && ((dirty >> 11) || old.change != change)) full = true;
-    if (!full && view == LoopPage && dirty) full = true;
+    if (!full && view == RhythmPage && old.change != change) full = true;
+    if (!full && view == LoopPage && (dirty & 15)) full = true;
+    const unsigned prior = old.ui;
+    const bool sameRoute = held && !shift && view == RoutePage &&
+                           (prior & (visualBit | 63)) == (ui & (visualBit | 63));
+    const bool keepShortcuts = shift && held &&
+        (prior & (visualBit | 48)) == (ui & (visualBit | 48)) &&
+        old.progress == progress && old.change == change && old.bank == bank;
     const int previous = old.change;
+    const unsigned oldFocus = old.progress >> 26;
     old = {gen, ui, flags, bank, progress, liveSlot, change};
     if (!full) {
         if (view == RhythmPage) {
+            // Bits 11..25 are the pattern. The six high bits hold focus.
+            if (dirty >> 11) rhythmRows(c, p, (progress >> 11) & 32767, true);
             const bool peg = pegMode(p.model);
             for (int i = 0; i < 3; ++i) {
                 if (!(dirty & (256u << i))) continue;
@@ -227,8 +306,8 @@ static __attribute__((noinline)) void paintVisual(const Op1fFrame *f, Picture &o
             return;
         }
         if (view == LoopPage) {
-            box(c, 185, 25, 111, 100, 0);
-            liveRing(c, p, int(focus) - 1);
+            box(c, 191, 26, 99, 99, 0);
+            liveRing(c, p, int(focus) - 1, true);
             return;
         }
         if (view == MotionPage) {
@@ -258,19 +337,24 @@ static __attribute__((noinline)) void paintVisual(const Op1fFrame *f, Picture &o
             return;
         }
     }
-    if (held) box(c, 0, 0, 480, 170, 0);
+    if (keepShortcuts || sameRoute) {
+        box(c, 8, 6, 464, 18, 0);
+        if (sameRoute) box(c, 273, 133, 90, 14, 0);
+    } else if (held) {
+        erasePanel(c, prior, previous, oldFocus, !shift && view == RoutePage);
+    }
     head(c, view, p, shift, focus);
+    if (keepShortcuts) return;
     if (!shift) {
         if (view == LoopPage) {
             strip(c, 0, "t Rhythm", p.follow[0] * 50, focus);
-            strip(c, 1, "Deja vu", p.deja, focus);
-            strip(c, 2, "Length", (p.length * 100) >> 4, focus);
+            loopBars(c, p, focus);
             strip(c, 3, p.drums() ? "X Hits" : "X Melody", p.follow[1] * 50, focus);
             if (focus) readout(c, view, p, focus - 1);
         } else if (view == ScalePage) scaleList(c, p);
         else if (view == SendPage) middle(c, p, view, status, delta);
     }
-    altPage(c, *f, view, p, int(focus) - 1);
+    altPage(c, *f, view, p, int(focus) - 1, sameRoute);
     if (view == MotionPage && !shift && playing) {
         box(c, 20, 110, 440, 2, dark);
         marble(c, change, 111, 4, white);

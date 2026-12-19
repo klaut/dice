@@ -43,6 +43,8 @@ for example in range rain rain-three seven five tide; do
 done
 python3 tests/rain.py
 build/dice-test --views
+DICE_CLASSIC=1 build/dice-test --roll-synth
+DICE_CLASSIC=1 build/dice-test --roll-kit
 build/dice-test --roll-synth
 build/dice-test --roll-kit
 build/dice-test --panel

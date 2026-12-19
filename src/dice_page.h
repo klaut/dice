@@ -1,5 +1,5 @@
 #pragma once
-// 480 x 170 drawing area above the Field's status strip.
+// Open Field provides 480 x 224 pixels. Classic uses the original upper panel.
 namespace dice {
 static constexpr unsigned blue = OP1F_COLOUR(102, 190, 245), ochre = OP1F_COLOUR(244, 180, 82),
                           grey = OP1F_COLOUR(209, 215, 220), orange = OP1F_COLOUR(255, 105, 72),
@@ -212,7 +212,51 @@ static void val(void *c, int k, const char *label, int n, const char *press = nu
     format(str, n, sign);
     dial(c, k, label, str, press);
 }
+// One row directly above the four T buttons. On Shift pages the arrow
+// and underline stay visible after the musician releases Shift.
+static bool visual;
+static void navigation(void *c, int view, bool shift, bool off, bool held, unsigned side) {
+    static unsigned char previous[2];
+    const bool roll = view == LoopPage && rollOpen && !shift;
+    const bool detail = view >= TimingPage && view <= RoutePage;
+    const bool second = shift || detail;
+    const int active = detail ? view - TimingPage : shift ? -1 : view == SendPage ? 3 :
+                       view >= ScalePage ? 2 : view;
+    const unsigned bank = second ? 8 : 16 + 8 * (instrument != 0) + 16 * roll;
+    const unsigned state = !visual || off ? 0 : bank + active + 1;
+    const unsigned old = held ? previous[side] : 0;
+    if (held && old == state) return;
+    previous[side] = state;
+    const int last = int(old & 7) - 1;
+    const bool same = (old & ~7u) == bank;
+    // Keep the inactive labels on the retained picture. An arrow always
+    // fits in the blank space before even the longest Shift label, Routing.
+    if (old && (!same || !state)) box(c, 0, 187, 480, 14, 0);
+    if (last >= 0 && (!state || last != active)) {
+        box(c, 18 + last * 120, 210, 84, 4, 0);
+        if (state && same && second) box(c, 2 + last * 120, 187, 26, 14, 0);
+    }
+    if (!state) return;
+    const unsigned colour = second ? ochre : white;
+    for (int i = 0; i < 4; ++i) {
+        if (same && i != active && i != last) continue;
+        const char *label = second ? titles[i + TimingPage] : roll && i == LoopPage ? "Roll" :
+            i == 2 && instrument ? "Expression" : titles[i];
+        center(c, 60 + 120 * i, 187, label, i == active ? colour : OP1F_COLOUR(132, 145, 153), 2);
+    }
+    if (active >= 0) {
+        int x = 120 * active;
+        box(c, x + 18, 210, 84, 4, colour);
+        if (second) {
+            const int arrow = x + 50 - 6 * length(titles[TimingPage + active]);
+            box(c, arrow, 188, 2, 13, ochre);
+            line(c, arrow - 4, 193, arrow, 189, ochre);
+            line(c, arrow + 1, 189, arrow + 5, 193, ochre);
+        }
+    }
+}
 static void tabs(void *c, int active, bool shift, bool trace = false) {
+    if (visual) return;
     for (int i = 0; i < 4; ++i) {
         int mid = 60 + 120 * i;
         const char *label = trace && i == LoopPage ? "Roll" : !shift && i == 2 && instrument ? "Expression" : titles[i + (shift ? 4 : 0)];
@@ -284,12 +328,16 @@ static const char *loopCaption(const Patch &p, bool turning) {
     if (p.follow[1] == Locked) return p.drums() ? "Expression locked" : "Melody locked";
     return fixed ? "Fixed beat" : "Free";
 }
+// The grey encoder always edits one pad. Clicking it starts the same
+// assignment for every X action. Only Alt pad needs a second key.
+static const char *padLabel(const Route &r) {
+    if (assignPad && assignB) return "Pad B";
+    return r.expression() == AltPad ? "Pad A" : "Pad";
+}
 static void head(void *c, int view, const Patch &p, bool shift, int focus = -1) {
+    // Keep both layouts anchored while switching pages or holding Shift.
+    icon(c, 11, 8, DiceMark, shift ? ochre : blue);
     if (!shift && view <= MotionPage) {
-        if (focus >= 0 && view <= LoopPage)
-            textAt(c, 10, 8, view == RhythmPage ? "T1" : "T2", grey);
-        else
-            icon(c, 11, 8, DiceMark, blue);
         if (p.drums() && view != MotionPage && view != NotesPage)
             textAt(c, 42, 8, "KIT", blue);
         const char *caption = nullptr;
@@ -320,10 +368,10 @@ static void head(void *c, int view, const Patch &p, bool shift, int focus = -1) 
         else if (view == NotesPage) {
             if (p.drums()) {
                 for (int i = 0; i < 3; ++i) {
-                    int x = 36 + 127 * i;
+                    int x = visual ? 48 + 125 * i : 36 + 127 * i;
                     textAt(c, x, 8, origins[i + 1], ink[i]);
                     const Route &r = p.out[i];
-                    textAt(c, x + 33, 8, !r.level ? "Mute" : r.expression() == AltPad ?
+                    textAt(c, x + (visual ? 30 : 33), 8, !r.level ? "Mute" : r.expression() == AltPad ?
                            "A/B" : exprNames[r.expression()], white);
                 }
             } else {
@@ -345,85 +393,88 @@ static void head(void *c, int view, const Patch &p, bool shift, int focus = -1) 
             icon(c, 43, 7, hasLink() ? Chain : NoChain, hasLink() ? blue : grey);
         return;
     }
-    const char *title = shift ? "Shift" : titles[view];
-    icon(c, 8, 3, DiceMark, shift ? ochre : blue);
-    textAt(c, 34, 4, title);
+    constexpr int y = 8;
+    if (visual && (shift || (view >= TimingPage && view <= RoutePage))) {
+        if (shift) textAt(c, 42, y, "Shift", ochre);
+        else if (p.drums()) textAt(c, 42, y, "KIT", blue);
+    } else {
+        textAt(c, 42, y, shift ? "Shift" : titles[view]);
+    }
     if (warningFrames)
-        center(c, 237, 4, alerts[warning], orange, 2);
+        center(c, 240, y, alerts[warning], orange, 2);
     else if (job)
-        center(c, 237, 4,
+        center(c, 240, y,
                job == Recall ? "On beat"
                : (job == ReadPattern || job == PrepareDrum) ? "Loading"
                                                             : "Saving",
                ochre, 2);
     else if (message && !savedPattern())
-        center(c, 237, 4, messages[message],
+        center(c, 240, y, messages[message],
                message == Saved || message == Recalled ? blue : orange, 2);
     else if (damaged && !p.drums())
-        center(c, 237, 4, "Scale error", orange, 2);
+        center(c, 240, y, "Scale error", orange, 2);
     else if (!shift && assignPad && view == RoutePage)
-        center(c, 238, 4, !p.drums() ? "Tap a key" : assignB ? "Tap pad B" :
+        center(c, 240, y, !p.drums() ? "Tap a key" : assignB ? "Tap pad B" :
                p.out[part].expression() == AltPad ? "Tap pad A" : "Tap a pad", ochre, 2);
     else if (preview && view != SendPage) {
-        icon(c, 164, 3, Speaker, ochre);
-        center(c, 251, 4, auditions[preview], ochre, 2);
-    } else if (p.drums() && !shift && view == RoutePage)
-        center(c, 237, 4, "Current kit", blue, 2);
+        icon(c, 164, y - 1, Speaker, ochre);
+        center(c, 251, y, auditions[preview], ochre, 2);
+    } else if (!shift && view == RoutePage && (p.drums() || p.out[part].sound >= Kit1))
+        center(c, 240, y, "Click grey", grey, 2);
     else if (view == RoutePage && !shift && p.out[0].sound == Current &&
                p.out[1].sound == Current && p.out[2].sound == Current)
-        center(c, 237, 4, "One synth", blue, 2);
+        center(c, 240, y, "One synth", blue, 2);
     else if (view == TimingPage && !shift)
-        center(c, 237, 4, beatNames[beatBank(p.model)], blue, 2);
+        center(c, 240, y, beatNames[beatBank(p.model)], blue, 2);
     else if (editing())
-        center(c, 239, 4, slots[destination], ochre, 2);
+        center(c, 240, y, slots[destination], ochre, 2);
     else if (view == InputPage && !shift && !p.drums() && !p.source)
-        center(c, 237, 4, p.sharedSteps ? "Shared Steps" : "Original Steps", ochre, 2);
+        center(c, 240, y, p.sharedSteps ? "Shared Steps" : "Original Steps", ochre, 2);
     else if (view == InputPage && p.source && !shift) {
         unsigned n = keyPool.count;
         if (!n)
-            center(c, 237, 4, "Play a chord", blue, 2);
+            center(c, 240, y, "Play a chord", blue, 2);
         else if (n == 1)
-            center(c, 237, 4, "1 key", blue, 2);
+            center(c, 240, y, "1 key", blue, 2);
         else {
             char label[12];
             format(label, n, false);
             char *end = label + length(label);
             for (char ch : " keys")
                 *end++ = ch;
-            center(c, 237, 4, label, blue, 2);
+            center(c, 240, y, label, blue, 2);
         }
     }
     else if (view == SendPage && !shift) {
         if (p.mod >= SynthOchre) {
             bool on = hasLink();
-            icon(c, 166, 3, on ? Chain : NoChain, on ? blue : grey);
-            textAt(c, 206, 4, on ? "Linked" : "Unlinked", on ? blue : white);
+            icon(c, 166, y - 1, on ? Chain : NoChain, on ? blue : grey);
+            textAt(c, 206, y, on ? "Linked" : "Unlinked", on ? blue : white);
         } else
-            center(c, 239, 4, p.mod ? "Internal" : "Off", grey, 2);
+            center(c, 240, y, p.mod ? "Internal" : "Off", grey, 2);
     } else {
         const char *name = p.drums() ? (shift ? partNames[part] : "Drum") : scaleName(p.scale);
-        center(c, 231, 4, name, grey, 2);
+        center(c, 240, y, name, grey, 2);
     }
     if (view == LearnPage)
-        digit(c, 419, 4, learned, ochre);
+        digit(c, 419, y, learned, ochre);
     else if (view == SendPage && preview && !shift) {
-        icon(c, 336, 3, Speaker, ochre);
-        textAt(c, 360, 4, "Main", ochre);
+        icon(c, 336, y - 1, Speaker, ochre);
+        textAt(c, 360, y, "Main", ochre);
         if (latch)
-            textAt(c, 425, 4, "HOLD", grey);
+            textAt(c, 418, y, "HOLD", grey);
     } else {
         if (!p.drums() && (!p.source || keyPool.count == 1))
-            textAt(c, 348, 4, pc(p.source ? played : root()), blue);
+            textAt(c, 348, y, pc(p.source ? played : root()), blue);
         if (p.transpose)
-            digit(c, 395, 4, p.transpose, white, 2, true);
+            digit(c, 395, y, p.transpose, white, 2, true);
         if (latch)
-            textAt(c, 425, 4, "HOLD", grey);
+            textAt(c, 418, y, "HOLD", grey);
         else if (wasPlaying) {
             for (int i = 0; i < 7; ++i)
-                box(c, 446 + 2 * i, 4 + i, 2, 14 - 2 * i, white);
+                box(c, 446 + 2 * i, y + i, 2, 14 - 2 * i, white);
         }
     }
-    box(c, 7, 22, 466, 1, dark);
 }
 static const char *target(int n) {
     return n >= CurrentPitch ? soundTargets[n - CurrentPitch] : modNames[n];
@@ -604,8 +655,7 @@ static void partRows(void *c, const Patch &p, int view) {
         } else
             textAt(c, 180, y, sounds[r.sound], quiet ? muted : white);
         if (!p.drums() && r.sound >= Kit1) {
-            textAt(c, 281, y, pc(r.pad + 5), col);
-            digit(c, 331, y, r.pad + 1, grey);
+            digit(c, 321, y, r.pad + 1, selected && assignPad ? ochre : grey);
         } else if (!p.drums() && r.sound) {
             textAt(c, 281, y, "oct", muted);
             digit(c, 343, y, r.octave, white, 2, true);
@@ -880,7 +930,7 @@ static void controls(void *c, const Patch &p, int view) {
         const Route &r = p.out[part];
         center(c, 60, 108, "Part", blue, 2);
         center(c, 180, 108, p.drums() ? "X action" : "Sound", ochre, 2);
-        center(c, 300, 108, p.drums() ? (r.expression() == AltPad ? "Pad A/B" : "Pad") :
+        center(c, 300, 108, p.drums() ? padLabel(r) :
                r.sound >= Kit1 ? "Key" : "Octave", grey, 2);
         center(c, 420, 108, "Level", orange, 2);
         action(c, 0, "Next");
@@ -1037,7 +1087,7 @@ static void rollReading(void *c, int i, int v, bool kit) {
     center(c, 448, y, label, rollInk[i], 2);
 }
 static __attribute__((noinline)) void paintRoll(void *c, Picture &old, const Patch &p, bool held) {
-    const unsigned id = 0x8000003eu | unsigned(p.drums());
+    const unsigned id = 0x8000003eu | unsigned(p.drums()) | (unsigned(visual) << 28);
     unsigned epoch = roll.generation, count = roll.count;
     unsigned current = count ? roll.marks[(count - 1) & 127] : 0;
     unsigned flags = (warningFrames ? warning : 0) | (unsigned(message) << 4) |
@@ -1094,6 +1144,7 @@ static void paintPage(const Op1fFrame *f) {
     bool off = shown & OP1F_SHOWN_OFF;
     const Song &s = song();
     const Patch &p = s.p;
+    navigation(c, view, shift, off, held, op1f_frame_picture(f) & 1);
     if (view == LoopPage && rollOpen && !shift && !off) {
         paintRoll(c, old, p, held);
         return;
@@ -1118,7 +1169,7 @@ static void paintPage(const Op1fFrame *f) {
     // The four performance pages have no play triangle. Only Loop has a
     // playing caption (tracked below). HOLD covers the detail-page triangle.
     bool showPlay = playing && (view == SendPage || (!latch && (shift || view >= TimingPage)));
-    unsigned ui = unsigned(view) | (unsigned(shift) << 4) | (unsigned(off) << 5) |
+    unsigned ui = (unsigned(visual) << 28) | unsigned(view) | (unsigned(shift) << 4) | (unsigned(off) << 5) |
                   (unsigned(ask) << 6) | (unsigned(choice + 1) << 7) | (unsigned(job) << 10) |
                   (unsigned(hasLink()) << 14) | (unsigned(preview) << 15) |
                   (unsigned(latch) << 18) | (unsigned(showPlay) << 19) |
@@ -1202,7 +1253,7 @@ static void paintPage(const Op1fFrame *f) {
     bool meter = !full && view == SendPage;
     bool moving = meter && progress == old.progress;
     // The tab strip is identical while the page, Shift and power stay put.
-    bool keepTabs = held && !(old.ui & visualBit) && !edit && !off && ((old.ui ^ ui) & (63 | (1u << 20))) == 0;
+    bool keepTabs = held && !(old.ui & visualBit) && !edit && !off && ((old.ui ^ ui) & (63 | (1u << 20) | (1u << 28))) == 0;
     old.generation = gen;
     old.ui = ui;
     old.flags = flags;
@@ -1261,8 +1312,12 @@ static void paintPage(const Op1fFrame *f) {
         const Route &r = p.out[part];
         face(c, 0, "Part", origins[part + 1], part * 24);
         loadKnob(c, change);
-        rotary(c, 2, "Pad A", r.pad + 1, false, (r.pad * 48 + 11) / 23);
-        rotary(c, 3, "Pad B", r.padB() + 1, false, (r.padB() * 48 + 11) / 23);
+        for (int k = 2; k < 4; ++k) {
+            char number[4];
+            format(number, 1 + (k == 2 ? r.pad : r.padB()), false);
+            lamp(c, k, k == 2 ? "Pad A" : "Pad B", number, true);
+            action(c, k, "Assign");
+        }
         return;
     }
     if (shift) {

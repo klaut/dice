@@ -8,17 +8,17 @@ Dice is a three-part sequencer based on Mutable Instruments’ Marbles. Choose *
 2. Press `shift` + `sequencer`. Turn `blue` to **dice**. Press `sequencer` to switch it on.
 3. Hold a piano key to play. Release it to stop.
 
-Dice opens on **Loop**. To keep playing, hold a key and click `grey`. Release the key when **HOLD** appears. Click grey again with all keys up to stop.
-
-**Classic** is the default. For **Visual**, open **SYS → PACKS**, select **dice** and click **ochre**. Turn **orange** to change **Display** to **Visual**. Both views use the same controls.
+**Hands-free playback** · On **T2 · Loop**, hold a key and click **grey**. When **HOLD** appears, let go. Click **grey** on Loop with the keys up to stop.
 
 ![Visual display in Synth with both loops off](pictures/play-start.png)
 
 In **Visual**, **T1** shows the rhythm. Turn `blue` for Rate. More blue marks mean a faster pulse. Turn `grey` to shift the pulses away from the beat. Turn `orange` to change the rhythm.
 
-**T2** shows the loop. Each dot is one step. The white dot follows the rhythm, or X when only X repeats. Grey lines show jumps between steps.
+**T2** shows the loop. When both switches are off, the Déjà Vu and Length bars dim. A preset beat still shows its own length. Each dot is one step. The white dot follows the rhythm, or X when only X repeats. Grey lines show jumps between steps.
 
-**T3** shows pitches in Synth and hit strength in Drum. **T4** shows Y moving along the line. Hold **Shift** to see the shortcuts.
+**T3 controls X. T4 controls Y.** On T3, Spread, Bias and Steps shape the pitches in Synth or the hits in Drum. On T4, the same three knobs shape a separate signal. Click blue on T4 to choose what Y controls. For example, send Y to velocity to vary the strength of the hits without changing the notes.
+
+On Marbles, hold **N** to edit Y. Dice gives Y its own page. Hold **Shift** on any main page for shortcuts.
 
 ## Watch the three parts
 
@@ -26,7 +26,7 @@ On **Loop**, press `T2` for the roll. Each row shows one part. In Synth, higher 
 
 ![Synth roll with three parts](pictures/roll.png)
 
-Click `grey` for Hold in either view. Press `T2` again for the Loop knobs. From another page, press `T2` once to open Loop.
+Click `grey` for Hold in either view. Press `T2` again to return to Loop. From another page, press `T2` once to open Loop.
 
 ## Synth · Make a melody
 
@@ -62,22 +62,28 @@ Pick a kit and find the kick, closed hat and snare on the keyboard. Open Dice in
 2. Choose **Pulse** and repeat for the hat.
 3. Choose **Answer** and repeat for the snare.
 
+For **Alt pad**, click grey once and tap two keys, A then B.
+
 Hold a key to play. On `T3`, **Expression** controls how each hit changes. Choose **Fixed** on Routing to keep a part steady. Y can still change its strength.
 
 ![Drum Routing on one kit](pictures/kit.png)
 
 ## Repeat a pattern
 
-On **Loop**, click `ochre` to set Déjà Vu to **50**. Turn `grey` to **8** for eight steps.
+On **T2 · Loop**, use blue and orange to choose what repeats.
 
 - Turn `blue` to **On** to repeat the rhythm.
 - Turn `orange` to **On** to repeat the melody or drum accents.
+
+Click `ochre` for **Déjà Vu 50**. Turn `grey` to **8** for eight steps. **Shift + T3 → Lengths** sets the available choices. **Original** gives you 1–8, 10, 12, 14 and 16. **1–16** adds 9, 11, 13 and 15.
 
 ![An eight-step drum loop](pictures/play-repeat.png)
 
 In **Visual**, the arrows show which side follows Déjà Vu. Crossed arrows mean **Off**. A padlock keeps that side repeating even as you turn `ochre`.
 
 Turn `ochre` left from **50** to let in new choices. Turn right to shuffle the steps you already have. Click `ochre` to repeat them in order. The heading tells you what changes. With **Seven** and Jitter at zero, the beat stays the same while you vary the notes.
+
+To try **Tresillo**, press **Shift + T1**, release Shift and click blue until you see its name. **Drums** is a separate rhythm. Turning orange on T1 leaves the preset beat.
 
 ## Add movement with Y
 
@@ -106,4 +112,6 @@ To load, choose the same sound or kit. In Dice, hold `shift`, turn `ochre` to yo
 
 Release Shift after opening a page. While you hold it, the knobs are shortcuts. **Shift + click ochre** always loads a pattern from the main playing pages.
 
-[Full manual](https://github.com/klaut/dice/blob/main/Dice.pdf) · [Marbles control map](https://github.com/klaut/dice/blob/main/docs/Marbles.md) · [Four playable examples](https://github.com/klaut/dice/releases/download/v20-beta/Dice-Patches.html)
+**Classic view.** Press **Shift + COM**, then **T1**. Open **PACKS**. Turn **ochre** to **dice** and click it. Turn **orange** to set **Display** to **Classic**. Choose **Visual** to switch back.
+
+[Full manual](https://github.com/klaut/dice/blob/main/Dice.pdf) · [Marbles control map](https://github.com/klaut/dice/blob/main/docs/Marbles.md) · [Four playable examples](https://github.com/klaut/dice/releases/download/v21-beta/Dice-Patches.html)

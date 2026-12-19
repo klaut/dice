@@ -268,7 +268,7 @@ static int checkedText(void *c,int x,int y,const char *s,unsigned colour,int sca
     if (!std::strcmp(s,"HOLD"))
         assert(colour==OP1F_COLOUR(209,215,220));
     int width=(int(std::strlen(s))*6-1)*scale;
-    if(scale<2||x<0||y<0||x+width>480||y+7*scale>170) {
+    if(scale<2||x<0||y<0||x+width>480||y+7*scale>224) {
         std::fprintf(stderr,"Text overflow %s at %d %d x %d scale %d\n",s,x,y,width,scale);
         std::abort();
     }
@@ -353,8 +353,9 @@ static void page(const char *name = nullptr, bool shift = false, unsigned hasDis
     auto path = "build/dice-" + std::string(name) + ".ppm";
     FILE *out = std::fopen(path.c_str(), "wb");
     assert(out);
-    std::fprintf(out, "P6\n480 170\n255\n");
-    for (int y = 0; y < 170; ++y)
+    const int height = dice::visual ? 224 : 170;
+    std::fprintf(out, "P6\n480 %d\n255\n", height);
+    for (int y = 0; y < height; ++y)
         for (int x = 0; x < 480; ++x) {
             unsigned v = canvas[(479 - x) * 256 + y];
             std::fputc((v >> 11) * 255 / 31, out);
@@ -464,6 +465,9 @@ static void screens() {
         if (i)
             turn(0, 1);
         turn(1, Kit1 - p.out[i].sound);
+        int before = p.out[i].pad;
+        turn(2, 23);
+        assert(p.out[i].pad == before);
         push(2);
         assert(assignPad);
         tap(i == 0 ? 0 : i == 1 ? 6 : 3);
@@ -1115,6 +1119,9 @@ static void pausedClock() {
     turn(0, 1 - part);
     int old = p.out[1].pad;
     turn(2, 1);
+    assert(p.out[1].pad == old && active[9][53 + old]);
+    push(2);
+    tap(old + 1);
     assert(!active[9][53 + old] && voices[0].left && voices[2].left);
     play(1, true);
     assert(active[9][53 + old + 1]);
@@ -1662,6 +1669,10 @@ static void liveControls(bool kit=false) {
 #include "dice_roll.inc"
 #include "dice_three.inc"
 int main(int argc, char **argv) {
+    // Capture the factory display for the manual. The view test starts in
+    // Classic and exercises both settings, including changes during play.
+    displayOption = !(argc == 2 && !std::strcmp(argv[1], "--views")) &&
+                    !std::getenv("DICE_CLASSIC");
     Op1fFrame hidden{40};
     draw(&hidden);
     assert(!reads && !joins && !booted);

@@ -12,6 +12,13 @@ static void rail(void *c, int x, int y, int n, unsigned col) {
 static void pulses(void *c, int x, int y, int count, unsigned col, int period = 1) {
     // Draw complete and dotted note divisions over the same time span.
     box(c, x - 46, y + 10, 92, 2, dark);
+    // At high rates adjacent pulses already occupy every pixel. Draw
+    // that continuous run once, including the last occupied column.
+    if (count >= 90 * period) {
+        int last = ((count - 1) / period) * period;
+        box(c, x - 45, y - 11, 1 + last * 90 / count, 23, col);
+        return;
+    }
     int w = limit(35 * period / count, 1, 15);
     for (int i = 0; i < count; i += period) {
         int a = x - 45 + (i * 90) / count;
@@ -69,6 +76,49 @@ static void rhythmChoice(void *c, const Patch &p) {
         }
     }
 }
+static void rhythmRows(void *c, const Patch &p, unsigned state, bool retained) {
+    // Retain real pattern masks and the live ratio pair. Each row is
+    // aligned with the matching t gate, including muted destinations.
+    const Beat *beat = p.model >= tModes ? &beats[beatBank(p.model) - 1] : nullptr;
+    const int n = beat ? beat->steps : 8;
+    for (int i = 0; i < 3; ++i) {
+        int y = 68 + i * 20;
+        if (retained) {
+            // t2 always shows the reference pulse. The other rows keep
+            // their gate labels and update only the changing marks.
+            if (i == 1) continue;
+        } else {
+            dot(c, 20, y, gates[i] ? ink[i] : dark);
+            textAt(c, 34, y - 7, i == 0 ? "t1" : i == 1 ? "t2" : "t3", ink[i]);
+        }
+        if (p.model == 1 || p.model == 4) {
+            static const unsigned char examples[] = {0,1,3,9,16};
+            int pair = p.model == 1 ? examples[(ab(p.tBias - 50) * 6) >> 6] : ratioIndex(p.tBias, 8);
+            const auto *table = (p.model == 1 ? bursts : ratios) + 5 * pair;
+            int side = p.model == 1 && p.tBias < 50 ? 2 - i : i;
+            unsigned data = (state - 1) >> (i ? 7 : 0);
+            int num = i == 1 ? 1 : state ? 1 + (data & 15) : table[side];
+            int den = i == 1 ? 1 : state ? 1 + ((data >> 4) & 7) : table[side + 1];
+            if (retained) {
+                box(c, 80, y - 5, 339, 11, 0);
+                box(c, 419, y - 7, 61, 14, 0);
+            }
+            box(c, 80, y, 336, 1, dark);
+            for (int x = 80; x < 416; x += 84 * den / num)
+                box(c, x, y - 5, 4, 11, ink[i]);
+            digit(c, 431, y - 7, num, ink[i]);
+            textAt(c, 444, y - 7, "/", muted);
+            digit(c, 465, y - 7, den, ink[i]);
+        } else {
+            for (int j = 0; j < n; ++j) {
+                int mask = beat ? beatMask(*beat,j,p.tBias) : drums[state * 8 + j];
+                bool hit = i == 1 || (mask & (i == 0 ? 1 : 2));
+                box(c, 78 + 392 * j / n, y - (i == 1 ? 2 : 5), 392 / n - 6,
+                    i == 1 ? 4 : 10, hit ? ink[i] : dark);
+            }
+        }
+    }
+}
 static void rhythmView(void *c, const Patch &p, int focus) {
     const unsigned state = rhythmState(p, song().eg.rhythm, wasPlaying) >> 11;
     if (p.freeRate) pulses(c, 60, 43, p.freeBpm, blue, 20);
@@ -99,37 +149,7 @@ static void rhythmView(void *c, const Patch &p, int focus) {
             box(c, sign < 0 ? left + 92 - reach : left, 90, reach, 4, ochre);
         }
     } else {
-        // Retain real pattern masks and the live ratio pair. Each row is
-        // aligned with the matching t gate, including muted destinations.
-        const Beat *beat = p.model >= tModes ? &beats[beatBank(p.model) - 1] : nullptr;
-        const int n = beat ? beat->steps : 8;
-        for (int i = 0; i < 3; ++i) {
-            int y = 68 + i * 20;
-            dot(c, 20, y, gates[i] ? ink[i] : dark);
-            textAt(c, 34, y - 7, i == 0 ? "t1" : i == 1 ? "t2" : "t3", ink[i]);
-            if (p.model == 1 || p.model == 4) {
-                static const unsigned char examples[] = {0,1,3,9,16};
-                int pair = p.model == 1 ? examples[(ab(p.tBias - 50) * 6) >> 6] : ratioIndex(p.tBias, 8);
-                const auto *table = (p.model == 1 ? bursts : ratios) + 5 * pair;
-                int side = p.model == 1 && p.tBias < 50 ? 2 - i : i;
-                unsigned data = (state - 1) >> (i ? 7 : 0);
-                int num = i == 1 ? 1 : state ? 1 + (data & 15) : table[side];
-                int den = i == 1 ? 1 : state ? 1 + ((data >> 4) & 7) : table[side + 1];
-                box(c, 80, y, 336, 1, dark);
-                for (int x = 80; x < 416; x += 84 * den / num)
-                    box(c, x, y - 5, 4, 11, ink[i]);
-                digit(c, 431, y - 7, num, ink[i]);
-                textAt(c, 444, y - 7, "/", muted);
-                digit(c, 465, y - 7, den, ink[i]);
-            } else {
-                for (int j = 0; j < n; ++j) {
-                    int mask = beat ? beatMask(*beat,j,p.tBias) : drums[state * 8 + j];
-                    bool hit = i == 1 || (mask & (i == 0 ? 1 : 2));
-                    box(c, 78 + 392 * j / n, y - (i == 1 ? 2 : 5), 392 / n - 6,
-                        i == 1 ? 4 : 10, hit ? ink[i] : dark);
-                }
-            }
-        }
+        rhythmRows(c, p, state, false);
     }
     rhythmStrip(c, p, focus);
     if (focus) readout(c, RhythmPage, p, focus - 1);
@@ -360,12 +380,30 @@ static void inputView(void *c, const Patch &p) {
     strip(c, 3, "Lengths", p.extended * 100, 0);
 }
 
-static void routeView(void *c, const Patch &p) {
+static void routeView(void *c, const Patch &p, bool retained, unsigned side) {
+    // Remember what was visible on each row. A busy gate must still be
+    // restored if a different row or an unrelated control changes.
+    static unsigned rows[2][3];
     for (int i = 0; i < 3; ++i) {
         const Route &r = p.out[i];
         const bool selected = i == part, pad = p.drums() || r.sound >= Kit1;
         const bool audible = soundingOn(i,p) && r.level;
         const int y = 32 + i * 32;
+        const bool pair = p.drums() && r.expression() == AltPad;
+        const int first = assignPad && selected && pendingA >= 0 ? pendingA : r.pad;
+        // 5 bits each for sound, pad and octave/second pad, 7 for level.
+        const unsigned key = unsigned(r.sound) | (unsigned(first) << 5) |
+            (unsigned(r.octave + 4) << 10) | (unsigned(r.level) << 15) |
+            (unsigned(selected) << 22) | (unsigned(audible) << 23) |
+            (unsigned(preview && audible) << 24) |
+            (unsigned(selected && assignPad) << 25) | (unsigned(selected && assignPad && assignB) << 26);
+        const unsigned last = rows[side][i];
+        rows[side][i] = key;
+        if (retained && last == key) {
+            box(c, 15, y + 18, 58, 3, audible && gates[i] ? blue : selected ? dark : 0);
+            continue;
+        }
+        if (retained && !selected) box(c, 5, y - 5, 470, 30, 0);
         if (selected) {
             box(c, 5, y - 5, 470, 30, dark);
             box(c, 5, y - 5, 4, 30, blue);
@@ -384,23 +422,19 @@ static void routeView(void *c, const Patch &p) {
             for (int j = 0; j < n; ++j)
                 box(c, 175 + j * 80 / n, y + 18, 80 / n - 3, 3, j == active ? ochre : quietLine);
         }
-        const bool pair = p.drums() && r.expression() == AltPad;
-        const int first = assignPad && selected && pendingA >= 0 ? pendingA : r.pad;
         if (pair) {
             digit(c, 296, y, first + 1, selected && assignPad && !assignB ? ochre : grey);
             textAt(c, 313, y, "/", muted);
             digit(c, 341, y, r.padB()+1, selected && assignPad && assignB ? ochre : grey);
         } else if (pad) {
-            textAt(c, 282, y, pc(r.pad + 5), muted);
-            digit(c, 341, y, r.pad + 1, selected && assignPad ? ochre : grey);
+            digit(c, 318, y, r.pad + 1, selected && assignPad ? ochre : grey);
         } else if (selected || r.sound) {
             textAt(c, 279, y, "oct", muted);
             digit(c, 342, y, r.octave, grey, 2, true);
         }
-        if (selected) {
+        if (selected && !pad) {
             box(c, 282, y + 18, 71, 3, quietLine);
-            int pos = pad ? first * 66 / 23 : (r.octave + 4) * 66 / 8;
-            if (pair) outline(c, 280 + r.padB() * 66 / 23, y + 15, 9, 9, muted);
+            int pos = (r.octave + 4) * 66 / 8;
             box(c, 282 + pos, y + 16, 5, 7, grey);
         }
         if (preview && audible) icon(c, 369, y - 1, Speaker, ochre);
@@ -411,9 +445,12 @@ static void routeView(void *c, const Patch &p) {
     const Route &r = p.out[part];
     const bool pad = p.drums() || r.sound >= Kit1;
     // The selected row already contains all four position indicators.
-    center(c, 60, 133, "Part", blue, 2);
-    center(c, 205, 133, p.drums() ? "X action" : "Sound", ochre, 2);
-    center(c, 318, 133, p.drums() ? (r.expression()==AltPad ? "Pad A/B" : "Pad")
+    // Only the third label depends on the selected row.
+    if (!retained) {
+        center(c, 60, 133, "Part", blue, 2);
+        center(c, 205, 133, p.drums() ? "X action" : "Sound", ochre, 2);
+        center(c, 430, 133, "Level", orange, 2);
+    }
+    center(c, 318, 133, p.drums() ? padLabel(r)
                                   : pad ? "Key" : "Octave", grey, 2);
-    center(c, 430, 133, "Level", orange, 2);
 }

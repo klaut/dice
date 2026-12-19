@@ -37,7 +37,7 @@ static void viewTests() {
                 }
         }
         for (int x = 0; x < 480; ++x)
-            for (int y = 170; y < 224; ++y)
+            for (int y = visual ? 224 : 170; y < 256; ++y)
                 assert(!canvas[x * 256 + y]);
         ++n;
     };
@@ -59,7 +59,14 @@ static void viewTests() {
     auto shot = [](const char *name) {
         auto prior = pictures[0];
         unsigned time = frameMs;
+        // Export the same view as the rest of the guide, then restore
+        // the explicit Classic state used by the surrounding test.
+        const int oldOption = displayOption;
+        const bool oldView = visual;
+        displayOption = 1;
         page(name);
+        displayOption = oldOption;
+        visual = oldView;
         pictures[0] = prior;
         frameMs = time;
     };
@@ -465,7 +472,151 @@ static void viewTests() {
                 frame();
             }
         };
+        // The same 17 x 16 die and text baseline on main pages, while
+        // holding Shift and on the detail page after releasing Shift.
+        auto checkHeader = [](bool shifted) {
+            auto pixel = [](int x, int y) { return canvas[(479-x)*256+y]; };
+            for (int x = 0; x < 31; ++x)
+                for (int y = 0; y < 25; ++y) {
+                    bool inked = x >= 11 && x < 28 && y >= 8 && y < 24;
+                    for (int i = 0; i < 3; ++i)
+                        if (unsigned(x-14-4*i) < 3 && unsigned(y-10-4*i) < 3)
+                            inked = false;
+                    assert(pixel(x,y) == (inked ? (shifted ? ochre : blue) : 0));
+                }
+            for (int x = 32; x < 480; ++x) {
+                for (int y = 0; y < 6; ++y) assert(!pixel(x,y));
+                // Motion has a link and an arrow at the left. The
+                // centre stays clear below the text on every page.
+                if (x >= 160 && x < 320) assert(!pixel(x,22) && !pixel(x,23));
+            }
+        };
+        // Each T button owns one column. Shift changes both the colour
+        // and shape of its marker, including on Drum's Expression page.
+        for (int n = 0; n < 8; ++n) {
+            screen(n);
+            frame();
+            checkHeader(false);
+            for (int k = 0; k < 4; ++k) {
+                const bool on = k == (n & 3);
+                assert(canvas[(479 - 60 - k*120)*256 + 211] == (on ? (n < 4 ? white : ochre) : 0));
+                const int arrow = 50 + k * 120 - 6 * length(titles[TimingPage + k]);
+                if (n >= 4) assert(canvas[(479 - arrow)*256 + 199] == (on ? ochre : 0));
+            }
+        }
+        for (int n = 0; n < 8; ++n) {
+            screen(n);
+            frame(true);
+            checkHeader(true);
+            frame();
+            checkHeader(false);
+        }
+        // Only the two bar fills dim. Check their endpoints as well
+        // as their colours when either switch comes back on.
+        {
+            auto saved = settings;
+            screen(LoopPage);
+            settings.deja = 50;
+            settings.length = 8;
+            ++viewGeneration;
+            for (int t : {Fresh, Follow, Locked, Fresh})
+                for (int x : {Fresh, Follow, Locked, Fresh}) {
+                    settings.follow[0] = t;
+                    settings.follow[1] = x;
+                    frame();
+                    const bool off = t == Fresh && x == Fresh;
+                    auto checkBar = [](int mid, unsigned fill) {
+                        assert(canvas[(479-mid+45)*256+157] == fill);
+                        assert(canvas[(479-mid+1)*256+157] == fill);
+                        assert(canvas[(479-mid)*256+157] == dark);
+                    };
+                    checkBar(180, off ? OP1F_COLOUR(128, 96, 48) : ochre);
+                    checkBar(300, off ? OP1F_COLOUR(112, 116, 120) : grey);
+                    assert(settings.deja == 50 && settings.length == 8);
+                }
+            settings = saved;
+            ++viewGeneration;
+        }
+        // Change only Y between pulses, with the Loop picture already held.
+        // A stale arc must fail the full repaint comparison in frame().
+        {
+            auto saved = settings;
+            int volts = song().eg.volt[3].value;
+            screen(LoopPage);
+            settings.model = 0;
+            settings.follow[0] = Follow;
+            settings.deja = 50;
+            settings.mod = Repeat;
+            settings.depth = 72;
+            settings.modSource = 0;
+            ++viewGeneration;
+            for (int y : {0,0,-2000,-3600,0,2000,5000,-1000,0}) {
+                song().eg.volt[3].value = y;
+                frame();
+            }
+            song().eg.volt[3].value = volts;
+            settings = saved;
+            ++viewGeneration;
+        }
+        // A destination must be visible on the Shift frame itself, even if
+        // the player never releases Shift between two presses.
+        screen(RoutePage);
+        for (int n = 1; n <= 4; ++n) {
+            tab(n, true);
+            assert(pageId == n + 3);
+            frame(true); frame(true);
+            for (int j = 0; j < 4; ++j)
+                assert((canvas[(479 - 60 - j * 120) * 256 + 211] == ochre) == (n == j+1));
+            frame();
+            assert(canvas[(479 - 60 - (n-1)*120) * 256 + 211] == ochre);
+        }
+        tab(4, true); frame(true); frame();
+        assert(pageId == MotionPage && canvas[(479 - 420) * 256 + 211] == white);
         const Patch initial = settings;
+        // Alternate rapid navigation with edits in the background. Revisit
+        // the same destination through both buffers while Shift stays down.
+        unsigned rng = 713;
+        auto pick = [&](unsigned count) {
+            rng = rng * 1664525u + 1013904223u;
+            return int((rng >> 8) % count);
+        };
+        const int previousPart = part;
+        for (int cycle = 0; cycle < 300; ++cycle) {
+            int page = pick(8);
+            screen(page);
+            ++viewGeneration;
+            settings.model = pick(modelCount);
+            settings.length = 1 + pick(16);
+            settings.deja = pick(101);
+            settings.follow[0] = pick(3);
+            settings.follow[1] = pick(3);
+            settings.tBias = pick(101);
+            settings.jitter = pick(101);
+            settings.rate = pick(9);
+            settings.freeRate = cycle % 2;
+            settings.freeBpm = 30 + pick(211);
+            settings.ySteps = pick(101);
+            settings.spread = pick(101);
+            settings.steps = pick(101);
+            settings.transpose = pick(49) - 24;
+            part = pick(3);
+            auto &route = settings.out[part];
+            route.pad = pick(24);
+            route.level = pick(101);
+            if (kit) {
+                route.expression() = pick(4);
+                route.padB() = pick(24);
+            } else {
+                route.sound = pick(18);
+                route.octave = pick(9) - 4;
+            }
+            frame(pick(4) == 0);
+            frame();
+            if (cycle % 3 == 0) { frame(true); frame(true); }
+        }
+        settings = initial;
+        part = previousPart;
+        ++viewGeneration;
         // Change the pack option on both retained canvases without a page turn.
         for (int page = 0; page < 8; ++page) {
             screen(page);
@@ -576,6 +727,26 @@ static void viewTests() {
                 advanceView(38);
                 assert((pictures[(n-1)&1].progress >> 26) == 0);
             }
+        }
+        // Hold the page still while the two ratio rows or the drum mask
+        // change. Include transitions between one and two digits.
+        {
+            auto saved = song().eg.rhythm;
+            screen(RhythmPage);
+            for (int m : {1, 2, 4}) {
+                auto &r = song().eg.rhythm;
+                settings.model = r.previousModel = m;
+                ++viewGeneration;
+                for (int seq = 0; seq < 128; ++seq) {
+                    r.numerator[0] = 1 + (seq & 15);
+                    r.numerator[1] = 1 + ((seq*7) & 15);
+                    r.denominator[0] = 1 + ((seq>>4) & 7);
+                    r.denominator[1] = 1 + ((seq>>3) & 7);
+                    r.drumIndex = seq % 18;
+                    frame();
+                }
+            }
+            song().eg.rhythm = saved;
         }
         for (int m = 0; m < tModes + beatCount; ++m) {
             settings.model = m < tModes ? m : (m - tModes + 1) * tModes;

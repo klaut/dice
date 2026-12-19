@@ -39,9 +39,9 @@ static void rollTest(bool kit) {
         paintPage(&fh.frame);
         op1f_paint_take(0,&painted,&refused);
         assert(painted && !refused);
-        for(int x=0;x<480;x++) for(int y=0;y<224;y++) {
+        for(int x=0;x<480;x++) for(int y=0;y<256;y++) {
             int at=(479-x)*256+y;
-            if(images[side][at]!=canvas[at] || (y>=170 && canvas[at])) {
+            if(images[side][at]!=canvas[at] || (y >= (visual ? 224 : 170) && canvas[at])) {
                 std::fprintf(stderr,"roll picture %u, kit %d page %d roll %d at (%d,%d)\n",
                              n,kit,int(pageId),int(rollOpen),x,y);
                 std::abort();

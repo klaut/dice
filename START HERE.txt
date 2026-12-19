@@ -1,4 +1,4 @@
-Dice v20 beta    /    OP-1 Field    /    Open Field
+Dice v21 beta    /    OP-1 Field    /    Open Field
 
 1. Back up your work. With Open Field installed on OS 1.7.3, connect by USB.
    Open https://lap0573.github.io/open-field/ and click connect.
@@ -8,7 +8,7 @@ Dice v20 beta    /    OP-1 Field    /    Open Field
 2. Select Synth or Drum and pick a sound. Press Shift + Sequencer.
    Turn blue to dice, then press Sequencer. Hold a key to play.
    On Loop, click grey while holding a key. Release the key when HOLD appears.
-   Press T2 to see the roll. Press T2 again for the Loop knobs.
+   Press T2 to see the roll. Press T2 again for Loop.
    Click grey on either view with all keys up to stop.
 
 3. Open Dice-Quick-Start.html in a browser and choose Synth or Drum.

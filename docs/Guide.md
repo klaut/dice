@@ -6,7 +6,7 @@ Hold a key and Dice starts playing. In **Synth** it makes a tune. In **Drum** it
 
 [Shared Steps](#shared-steps) · [Drum quick start](#drum--1-pick-a-kit) · [Synth quick start](#synth--1-pick-a-sound) · [Drum buttons](#drum-buttons) · [Synth buttons](#synth-buttons)
 
-[Play it like Marbles](#play-it-like-marbles) · [All screens](https://github.com/klaut/dice/releases/download/v20-beta/Dice-v20-beta.zip) · [Dice sessions](https://github.com/klaut/dice/releases/download/v20-beta/Dice-Patches.html) · [Four short exercises](#four-patches) · [Marbles control map](#marbles-control-map)
+[Play it like Marbles](#play-it-like-marbles) · [Find your way around](#find-your-way-around) · [Dice sessions](https://github.com/klaut/dice/releases/download/v21-beta/Dice-Patches.html) · [Four short exercises](#four-patches) · [Marbles control map](#marbles-control-map)
 
 [Listen to three parts come together](audio/dice-parts.wav)
 
@@ -14,16 +14,16 @@ Listen for the first melody, a higher answer at **4 seconds** and a bass at **8 
 
 ## Quick start
 
+**Hands-free playback** · On **T2 · Loop**, hold a key and click **grey**. When **HOLD** appears, let go. Click **grey** on Loop with the keys up to stop.
+
 Choose a starting point for the instrument you’re playing.
 
 - [Drum · Play a beat](#drum--1-pick-a-kit) Assign a kick, a hat and a snare on **one kit**.
 - [Synth · Play a tune](#synth--1-pick-a-sound) Start with **one synth** and add parts when you’re ready.
 
-**Classic** is the default. For **Visual**, open **SYS → PACKS**, select **dice** and click **ochre**. Turn **orange** to change **Display** to **Visual**. Both views use the same controls.
-
 **Which instrument am I playing?** Look at T3. **Melody** means Synth. **Expression** means Drum.
 
-**Watch the three parts.** Dice opens on **Loop**. Press **T2** to see the **Roll**. Each row shows what one part plays. Press **T2** again for the four Loop knobs. From any other page, press **T2** for Loop first.
+**Loop** is a page. Dice keeps playing when you change pages. Press **T2** to see the **Roll**. Each row shows what one part plays. Press **T2** again to return to Loop. From any other page, press **T2** for Loop first.
 
 **On both instruments**, the four buttons below the screen are **T1** to **T4**, from left to right. **Click** means press a knob straight down. **Turn** means rotate it. For **Shift + T4**, hold Shift, tap T4, then release Shift.
 
@@ -47,7 +47,7 @@ Already changed the settings? [Restore the Drum starting settings](#drum-startin
 
 ### Drum · 2. Assign three keys
 
-Press **Shift + T4** for **Routing**. The top line should say **Current kit**. All three rows play this kit.
+Press **Shift + T4** for **Routing**. Release Shift. All three rows play your current kit. Click **grey** and tap the key you want for each row. **Alt pad** takes two keys.
 
 1. Turn **blue** to **Main**, set **ochre** to **Accent**, click **grey** and tap your kick.
 2. Turn **blue** to **Pulse**, choose **Accent**, click **grey** and tap your closed hat.
@@ -63,10 +63,10 @@ Hold **Shift** on any Drum page. The top line names the part you’re editing. I
 
 ![Drum shortcuts with Pulse selected, memory 1 and keys 2 and 7](screens/dice-kit-shift.png)
 
-- **Change a drum.** Keep holding **Shift**. Turn **blue** to choose the part. Turn **grey** for Pad A. If you use **Alt pad**, turn **orange** for Pad B. Both keys belong to the current kit.
+- **Change a drum.** Hold **Shift**, turn **blue** to a part and click **grey**. Release Shift and tap a key. For **Alt pad**, tap two keys, A then B. To change B alone, hold **Shift**, click **orange**, release Shift and tap a key.
 - **Load a pattern.** Hold **Shift**. Turn **ochre** to your number under **Load**. Click **ochre** once, then release Shift. Loading replaces unsaved edits.
 
-Release Shift to use the regular knobs again. [See all four turns and clicks](#drum--shift-shortcuts).
+Release Shift to use the regular knobs again. [See all four shortcuts](#drum--shift-shortcuts).
 
 ### Drum · 3. Play hands-free
 
@@ -259,14 +259,14 @@ Use one kit for all three parts. **Rhythm** decides when a drum hits. **Expressi
 
 ### 2. Pick your drums
 
-Press **Shift + T4** and let go of Shift. **Blue** picks the row. **Ochre** decides what X does. **Grey** picks the drum key. **Orange** sets the level. The leftmost piano key is **1**, counting the black keys too.
+Press **Shift + T4** and let go of Shift. **Blue** picks the row. **Ochre** decides what X does. Click **grey** and tap a key for **Fixed**, **Accent** or **Tune**. For **Alt pad**, click **grey** once and tap two keys. Click **grey** again to cancel before the second tap. **Orange** sets the level. The leftmost piano key is **1**, counting the black keys too.
 
 ![Routing starts with Accent and keys 1, 2 and 3 on the current kit](screens/dice-kit-first.png)
 
 Try a steady kick, changing hats and a snare that plays both soft and loud.
 
 1. **Main** · Turn **blue** to Main. Turn **ochre** to **Fixed**. Click **grey** and tap the kick key.
-2. **Pulse** · Turn **blue** to Pulse. Turn **ochre** to **Alt pad**. Click **grey** once. At **Tap pad A**, tap the closed hat. At **Tap pad B**, tap the open hat. Wait for the two numbers to appear in the row. If you only have one hat, choose **Accent** and assign just that key.
+2. **Pulse** · Turn **blue** to Pulse. Turn **ochre** to **Alt pad**. Click **grey** once. At **Tap pad A**, tap the closed hat. At **Tap pad B**, tap the open hat. The two numbers show the keys you picked. If you only have one hat, choose **Accent** and assign just that key.
 3. **Answer** · Turn **blue** to Answer. Leave **ochre** at **Accent**. Click **grey** and tap the snare.
 
 ![The second tap completes the pair. Click grey again to cancel.](screens/dice-kit-assign-b.png)
@@ -333,8 +333,8 @@ Hold **Shift** on a Drum page. The four knobs now control the selected part and 
 |---|---|---|
 | **Blue** · Part | Choose Main (X1), Pulse (X2) or Answer (X3). | Open Routing for that part. |
 | **Ochre** · Load | Select Drum memory 1–8. The current pattern keeps playing. | Load the selected pattern. |
-| **Grey** · Pad A | Change the main key for this part. | Release Shift and tap the key. For **Alt pad**, tap A then B. |
-| **Orange** · Pad B | Change the second key for **Alt pad**. | Release Shift and tap just the B key. |
+| **Grey** · Pad A | — | Release Shift and tap the key. For **Alt pad**, tap A then B. |
+| **Orange** · Pad B | — | Release Shift and tap just the B key. |
 
 Count keys from the left, including black keys. Changing a pad picks another sound in the same kit. Save the pattern to keep your edits.
 
@@ -349,7 +349,7 @@ The bottom row lists the four pages. Hold **Shift** and press **T1** for Timing,
 - **Blue · Part** selects X1, X2 or X3. Click it to open that part in Routing.
 - **Ochre · X mode** sets how the three parts respond to Spread, Bias and Steps. **Together** makes all three follow the knobs. **Mirror** reverses Main and Answer. **Tilt** reverses Main, keeps Pulse centred and lets Answer follow the knobs.
 - **Grey · X clock** sets when X changes. **Per part** gives each drum a new choice when it hits. **All t1**, **all t2** or **all t3** updates all three when the chosen part plays. Try **all t2** for a new choice on every Pulse. With a separate clock, a fast drum may reuse the same X value several times.
-- **Orange · Lengths** offers the original loop lengths or every length from 1 to 16.
+- **Orange · Lengths** sets which loop lengths T2 offers. **Original** gives you 1–8, 10, 12, 14 and 16. **1–16** adds 9, 11, 13 and 15.
 
 **When two rows share a key**, simultaneous hits play once. Main has first choice, then Pulse, then Answer. A later hit on the same key starts it again. To hear both sounds at the same instant, assign different keys.
 
@@ -371,7 +371,7 @@ Now change only **Answer** to **Accent**. Think of it as patching X3 to the snar
 
 **Playing a kit?** Use the [Drum buttons](#drum-buttons). **Playing a synth?** Use the [Synth buttons](#synth-buttons). Press **T2** if you’re unsure. **KIT** and **X Hits** mean Drum. **X Melody** means Synth.
 
-The four buttons under the display change jobs when Dice is on screen. Hold **Shift**, tap the button you want, then release Shift. Tap the same button without Shift to return. In **Visual**, the top left shows **T1** to **T4** on the main pages. Turn a knob to see its value. Press **T3** for a history of pitches or hits. On **T4**, the white dot follows Y. On pages with tabs, the underline marks the current page. A down arrow shows what a knob click does. When you turn a knob, the highlighted choice takes effect straight away.
+Press **T1–T4** for the four main pages. Hold **Shift**, press a T button and release Shift for the second row. Press the same T button again to return. In Visual, the underline marks the active page. An orange arrow marks a Shift page. Turn a knob to see its value.
 
 ### Drum buttons
 
@@ -519,7 +519,7 @@ Range changes the speed of all three parts together. With the Field in 4/4, you 
 
 **Hear the change.** Use just Main. Turn on the metronome at 80 BPM. On **T1** choose **Mode 5 · Ratios**, Rate **1/4**, Bias **50** and Jitter **0**. On **Shift + T1** choose **Field** and click **ochre** for **x1**. Hold C. You should hear six notes over six clicks. Keep C down and turn ochre to **2:3**. Count another six clicks. You should hear four notes. Click ochre to return to **x1**.
 
-**Hear both rhythms together.** Use a short polyphonic sound. On **Shift + T4** mute Main and set Pulse and Answer to **current** at octaves **0** and **+1**. Use Random on **Shift + T3**. On **T3** set Spread to **0** and Bias to **50**. Leave Range at **x1** and turn **T1 Bias to 30**. Hold C. Pulse plays three low notes while Answer plays two high ones. [Hear both examples with a count](https://github.com/klaut/dice/releases/download/v20-beta/Dice-v20-beta.zip).
+**Hear both rhythms together.** Use a short polyphonic sound. On **Shift + T4** mute Main and set Pulse and Answer to **current** at octaves **0** and **+1**. Use Random on **Shift + T3**. On **T3** set Spread to **0** and Bias to **50**. Leave Range at **x1** and turn **T1 Bias to 30**. Hold C. Pulse plays three low notes while Answer plays two high ones. [Try a beat](#try-a-beat).
 
 ![The Timing list shows 2:3 between 3:5 and 3:4](screens/dice-picker-range.png)
 
@@ -544,7 +544,7 @@ Try **3:2** for triplets or **7:8** for a phrase that comes back into line after
 3. Press **T1** and turn **ochre**. Start at **50**. Turn left to leave more space or right for extra hits.
 4. While **Beat** appears under the orange number, click **orange** once to recall the mode you used before picking a beat. To choose a specific mode, turn **orange** until its name appears at the top.
 
-**Looking for Ratios?** Check the word under the orange **5**. **Beat 5** is Seven. **Mode 5** is Ratios.
+Read the name at the top of **T1**. **Drums** and **Ratios** are rhythm modes. **Tresillo** and **Seven** are beats. To pick a beat, press **Shift + T1**, release Shift and click **blue** until its name appears. Turning orange on T1 returns to the rhythm modes.
 
 ![Tresillo with three blue hits on Main and two orange hits on Answer](screens/dice-beat-tresillo.png)
 
@@ -570,7 +570,7 @@ These are original Dice rhythms inspired by the density control on Grids. They r
 
 ![An eight-step loop in Synth](../pictures/play-loop.png)
 
-In **Visual**, the number in the ring gives the length. The white dot follows the rhythm, or X when only X repeats. Grey lines show recent jumps. With a fixed beat and X off, the ring shows the length of the beat.
+In **Visual**, the two centre bars dim when both switches are off. Déjà Vu and Length have no effect until you switch on t or X. The number in the ring gives the length. The white dot follows the rhythm, or X when only X repeats. Grey lines show recent jumps. With a fixed beat and X off, the ring shows the length of the beat.
 
 The left symbol follows the rhythm. The right one follows the melody or the drum hits. Crossed arrows mean **Off**, coloured arrows mean **On** and a padlock means **Locked**.
 
@@ -736,7 +736,7 @@ In **Synth**, blue picks where the notes come from. In **Drum**, blue chooses a 
 - **Blue · Source.** **Random** makes up a melody around the last key you pressed. **Keys** picks from the notes you hold on the Field or a MIDI keyboard. For a scale you can use again later, see [Learn a scale](#learn-a-scale).
 - **Ochre · X mode.** Turn to select Together, Mirror or Tilt. In **Random**, click to switch between **Original Steps** and **Shared Steps**. The words above the knobs describe Spread and Bias. With Original Steps they also describe Steps.
 - **Grey · X clock.** Decide when the next pitch is chosen. The t rhythm still decides when to strike it.
-- **Orange · Lengths.** Choose **Original** or **1–16** for the Length knob on Loop.
+- **Orange · Lengths.** **Original** gives the grey Length knob on T2 the Marbles choices of 1–8, 10, 12, 14 and 16. **1–16** adds 9, 11, 13 and 15. With both Loop switches off, neither setting changes what plays.
 
 | X mode | Random with Original Steps | Keys with a shared clock |
 |---|---|---|
@@ -890,6 +890,8 @@ Play at least two different notes. A C in another octave still counts as C. Play
 
 ## T4 · Motion
 
+**T3 controls X. T4 controls Y.** On T3, Spread, Bias and Steps shape the pitches in Synth or the hits in Drum. On T4, the same three knobs shape a separate signal. Click blue on T4 to choose what Y controls. For example, send Y to velocity to vary the strength of the hits without changing the notes.
+
 **Drum and Synth** start with Y assigned to **velocity** at **0** depth. Click **blue** to open Send, then turn **grey** to **+25**. A sound that responds to velocity will get stronger and softer as you play.
 
 **Drum** · Y affects all three parts, including a Fixed kick. [Try this with one kit](#drum--6-add-movement-with-y).
@@ -996,7 +998,7 @@ Press **Shift + T4** in Dice and release Shift. The shaded row is the part you�
 |---|---|---|
 | **Blue** · Part | Select Main, Pulse or Answer. | Move to the next row. |
 | **Ochre** · Sound | Choose mute, current, synth 1–8 or kit 1–8. | Hear this part alone. Click again for All. |
-| **Grey** · Octave or Key | Transpose a synth part by −4 to +4 octaves or pick a drum key from 1 to 24. | Share one synth, or assign a key from a kit. |
+| **Grey** · Octave or Key | Transpose a synth part by −4 to +4 octaves. | Share one synth. For a kit, click once and tap a key. |
 | **Orange** · Level | Set the part’s playing strength from 0 to 100. Zero silences it. | Open Send. |
 
 **Current** follows the selected synth. **Synth 3** always uses slot 3, even when you select a different slot. If a numbered slot is also the one you’re playing, Dice uses that sound once. A row can play one synth or one drum key.
@@ -1033,7 +1035,7 @@ For drums alone, [open Dice in Drum](#play-a-drum-kit). Use this **Synth** setup
 1. Press **Drum** and choose a kit. Remember its slot number and find the keys for the kick, hat and snare.
 2. Press **Synth**. Press **Shift + Sequencer**, turn **blue** to **dice** and switch it on with **Sequencer**.
 3. On **T1**, turn **orange** to **3 · drums**. Press **Shift + T4** and release Shift.
-4. Select **Main** with **blue**. Turn **ochre** to your kit number. Click **grey** and tap the kick key. You can also turn grey to choose a key.
+4. Select **Main** with **blue**. Turn **ochre** to your kit number. Click **grey** and tap the kick key.
 5. Turn **blue** to **Pulse**, choose the same kit with **ochre** and assign the hat. Repeat for **Answer** with the snare. On **T1**, hold a piano key and turn **ochre** to try different beats.
 
 ![Three keys from kit 1. The sound on each key depends on the kit.](screens/dice-route.png)
@@ -1044,12 +1046,12 @@ For drums alone, [open Dice in Drum](#play-a-drum-kit). Use this **Synth** setup
 
 Open Dice in **Synth** for these exercises, including the ones that use drum slots. For a beat in **Drum**, try [a kick, two hats and a snare on one kit](#2-pick-your-drums) or [a Marbles drum patch](#a-marbles-drum-patch).
 
-**[Open Dice sessions](https://github.com/klaut/dice/releases/download/v20-beta/Dice-Patches.html)** to play four eight-bar pieces. Mute any part, turn on the click or repeat two bars while you learn a change. The pictures show the keys to play and the settings on the Field.
+**[Open Dice sessions](https://github.com/klaut/dice/releases/download/v21-beta/Dice-Patches.html)** to play four eight-bar pieces. Mute any part, turn on the click or repeat two bars while you learn a change. The pictures show the keys to play and the settings on the Field.
 
-- [After the rain](https://github.com/klaut/dice/releases/download/v20-beta/Dice-Patches.html#rain) · Play four chords over a 3 + 3 + 2 bass line.
-- [The eighth bar](https://github.com/klaut/dice/releases/download/v20-beta/Dice-Patches.html#seven) · Keep time in four while a seven-step drum pattern shifts under your fingers.
-- [Five in a row](https://github.com/klaut/dice/releases/download/v20-beta/Dice-Patches.html#five) · Teach Dice five notes, then pass the quick line from the top voice to the bass.
-- [Night swim](https://github.com/klaut/dice/releases/download/v20-beta/Dice-Patches.html#tide) · Lock a phrase, move it with one finger and let Y bend the notes.
+- [After the rain](https://github.com/klaut/dice/releases/download/v21-beta/Dice-Patches.html#rain) · Play four chords over a 3 + 3 + 2 bass line.
+- [The eighth bar](https://github.com/klaut/dice/releases/download/v21-beta/Dice-Patches.html#seven) · Keep time in four while a seven-step drum pattern shifts under your fingers.
+- [Five in a row](https://github.com/klaut/dice/releases/download/v21-beta/Dice-Patches.html#five) · Teach Dice five notes, then pass the quick line from the top voice to the bass.
+- [Night swim](https://github.com/klaut/dice/releases/download/v21-beta/Dice-Patches.html#tide) · Lock a phrase, move it with one finger and let Y bend the notes.
 
 **Learning the controls?** These four short exercises let you hear one change at a time.
 
@@ -1073,7 +1075,7 @@ Press **Synth**, then **Shift + Sequencer**. Choose **dice** with **blue** and p
 | **T4** | Click grey to bring Send depth back to 0. |
 | **Shift + T4** | Main on **current** at octave 0. Mute Pulse and Answer. Start each row at level 90. |
 
-On **Routing**, turn **blue** to select a row. **Ochre** chooses its sound, **grey** its octave or drum key and **orange** its level.
+On **Routing**, turn **blue** to select a row. Turn **ochre** to choose a sound and **orange** to set its level. Turn **grey** to change a synth’s octave. For a kit, click **grey** and tap a key.
 
 ### Rhythm 1 · Kick or snare
 
@@ -1153,7 +1155,7 @@ On **Routing**, turn **blue** to select a row. **Ochre** chooses its sound, **gr
 
 ## Marbles control map
 
-Find a Marbles control in the table, then follow the page link for its shortcuts. For example, **C · Jitter** is on **T1 · Rhythm**. Turn **grey** to loosen the timing.
+Follow a page link for its shortcuts. For example, **C · Jitter** is on **T1 · Rhythm**. Turn **grey** to loosen the timing.
 
 | Page | Blue | Ochre | Grey | Orange |
 |---|---|---|---|---|
@@ -1279,6 +1281,8 @@ On **T3**, Spread and Bias shape the X values. **Steps** smooths them to the lef
 
 ### Y · Motion
 
+On Marbles, hold **N** while turning Spread, Bias, Steps or Rate to adjust Y. Dice puts those controls on **T4**. **T3** keeps control of X.
+
 ![T4 gives Y its own Spread, Bias, Steps and rate](screens/dice-default-motion.png)
 
 | Marbles | Dice |
@@ -1374,9 +1378,11 @@ At Length 1 a repeating part has only one choice. Turn up Length or turn that si
 | Message | What it means |
 |---|---|
 | **Answer rests / Main only** | Three synths are playing at once and the Field is busy. Dice skips one or two extra notes. Sharing a synth or shortening its release can help. |
-| **High load** | There’s little room for another sound. Try a shorter release, one less effect or three parts sharing the current synth. |
+| **High load** | Dice skipped a new note on an extra slot to keep the music in time. Shorten the release, bypass a master effect or let two parts share a synth. |
 | **Sound busy / Slot in use** | The sound couldn’t play a new note. Try another slot or use current. |
 | **Low memory** | There’s too little room for an extra sound. Try a single shared synth. |
 | **Slow down** | Two hits arrived too close together. Lower Rate on T1 or Range on Shift + T1. |
 
-**About this version.** Dice v20 beta is for OP-1 Field OS 1.7.3 with Open Field. We tested Synth and Drum on the Field with Open Field 0.53. It uses the same memories and scales as v19. If you plan to go back to v18, save patterns with Shared Steps in separate slots. Older versions cannot read those patterns. If you also use v13 or earlier, save patterns that use the new beats or clock ranges in separate memories. Those versions can’t load the new settings.
+**Classic view.** Press **Shift + COM**, then **T1**. Open **PACKS**. Turn **ochre** to **dice** and click it. Turn **orange** to set **Display** to **Classic**. Choose **Visual** to switch back.
+
+**About this version.** Dice v21 beta runs on the OP-1 Field with OS 1.7.3 and Open Field. It reads v20 memories and scales.

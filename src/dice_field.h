@@ -403,8 +403,6 @@ static void rotate(int knobIndex, int d, bool shift) {
     if (shift && p.drums()) {
         if (knobIndex == 0) part = shifted(part, d, 2);
         if (knobIndex == 1) slot = shifted(slot, d, 7);
-        if (knobIndex == 2) r.pad = shifted(r.pad, d, 23);
-        if (knobIndex == 3) r.padB() = shifted(r.padB(), d, 23);
         return;
     }
     if (editing()) {
@@ -569,10 +567,7 @@ static void rotate(int knobIndex, int d, bool shift) {
             r.sound = shifted(r.sound, d, LastKit);
         break;
     case 30:
-        if (p.drums() || r.sound >= Kit1)
-            r.pad = shifted(r.pad, d, 23);
-        else
-            r.octave = shifted(r.octave, d, 4, -4);
+        r.octave = shifted(r.octave, d, 4, -4);
         break;
     case 31:
         r.level = pct(r.level + d);
@@ -919,6 +914,14 @@ extern "C" int knob(const Op1fInput *e) {
     if (place > 1 || place != instrument)
         return 0;
     unsigned was = op1f_mask();
+    // A kit key is always picked on the keyboard. Consume encoder travel
+    // before it can cancel a pending A/B pair or disturb a sounding route.
+    if (turn && (shift ? instrument && e->key >= 2
+                       : pageId == RoutePage && e->key == 2 &&
+                             (instrument || song().p.out[part].sound >= Kit1))) {
+        op1f_unmask(was);
+        return 1;
+    }
     if (shift || clicked || tab || press)
         touched = 0;
     // Keep the Loop mappings. Bring back their labels before changing one.

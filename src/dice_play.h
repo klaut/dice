@@ -1,11 +1,14 @@
 #pragma once
 // T1 and T2. Keep all graphics in the frame callback. One compact word
 // captures the live changes for each of Open Field's two retained pictures.
+static void stripBar(void *c, int x, int n, unsigned colour) {
+    box(c, x - 45, 156, 90, 3, dark);
+    box(c, x - 45, 156, hundreds(90 * limit(n, 0, 100) + 50), 3, colour);
+}
 static void strip(void *c, int k, const char *label, int n, int focus) {
     int x = 60 + k * 120;
     if (focus != k + 1) center(c, x, 132, label, colours[k], 2);
-    box(c, x - 45, 156, 90, 3, dark);
-    box(c, x - 45, 156, hundreds(90 * limit(n, 0, 100) + 50), 3, colours[k]);
+    stripBar(c, x, n, colours[k]);
 }
 static int turnFocus(const Op1fFrame *f, int view) {
     unsigned key = touched;

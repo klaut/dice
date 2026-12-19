@@ -73,7 +73,7 @@ def recipe(name, folder):
     })
     card["asks"].append({
         "kind": "options", "name": name, "changed": None,
-        "options": [{"name": "Display", "choices": ["Classic", "Visual"], "first": 0}],
+        "options": [{"name": "Display", "choices": ["Classic", "Visual"], "first": 1}],
     })
     src = folder / (name + ".cpp")
     asm = folder / (name + "_card.s")
@@ -175,8 +175,8 @@ def build():
                 raise RuntimeError(f"Missing base exports for {name}: {missing}")
             options = pack_build.ask_tables(file.read_bytes())[-1]
             if (options[0] != 10 or options[4] is not None or
-                    options[3][4]["options"] != [("Display", 1, 2, 0, 0, ["Classic", "Visual"])]):
-                raise RuntimeError("Expected a pack Display option starting in Classic")
+                    options[3][4]["options"] != [("Display", 1, 2, 1, 0, ["Classic", "Visual"])]):
+                raise RuntimeError("Expected a pack Display option starting in Visual")
             info = pack("check", "--pack", file)
             count = 3
             if f"{count} ask(s): {PACKS[name][0]} '{name}'" not in info:

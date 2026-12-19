@@ -85,12 +85,19 @@ static int trig(int a, int r) {
     return (a & 32 ? -1 : 1) * ((r * q[a & 16 ? 16 - k : k] + 64) >> 7);
 }
 static void marble(void *c, int x, int y, int r, unsigned col) {
-    for (int i = -r; i <= r; ++i) {
-        int k = r;
-        while (k > 0 && k * k + i * i > r * r + 1)
-            --k;
-        box(c, x - k, y + i, 2 * k + 1, 1, col);
+    // Combine adjacent scanlines of equal width. The outline uses the
+    // same integer circle as before, including its one-pixel tolerance.
+    int k = 0, start = -r;
+    for (int i = -r; i <= 0; ++i) {
+        int next = r;
+        while (next > 0 && next * next + i * i > r * r + 1) --next;
+        if (i == -r || k == next) { k = next; continue; }
+        box(c, x - k, y + start, 2 * k + 1, i - start, col);
+        box(c, x - k, y - i + 1, 2 * k + 1, i - start, col);
+        k = next;
+        start = i;
     }
+    box(c, x - k, y + start, 2 * k + 1, 1 - 2 * start, col);
 }
 static void badges(void *c, const Patch &p) {
     // Let the loop be the biggest object on this screen.
@@ -139,24 +146,26 @@ static void dejaCue(void *c, int value) {
         }
     }
 }
-static void liveRing(void *c, const Patch &p, int hot) {
+static int ringAmount(const Patch &p, int src) {
+    if (src == 0) return 0;
+    if (src == 3 || p.follow[src == 2] != Follow) return 50;
+    return repeatControl(pct(p.deja + (p.mod == Repeat ? song().eg.modulation(p) : 0)));
+}
+static void liveRing(void *c, const Patch &p, int hot, bool moving = false) {
     int src = source(p), n = sizeOfRing(p, src);
-    badges(c, p);
-    if (hot == 1) dejaCue(c, p.deja);
+    if (!moving) {
+        badges(c, p);
+        if (hot == 1) dejaCue(c, p.deja);
+    }
     // A preset beat has its own length. Keep the playhead on the beat
     // while previewing the separate loop length next to it.
     const bool separateLength = hot == 2 && src == 3;
-    if (separateLength) {
+    if (separateLength && !moving) {
         for (int i = 0; i < 16; ++i)
             box(c, 308 + (i % 8) * 8, 62 + (i / 8) * 15, 5, 11, i < p.length ? grey : dark);
     }
     const bool emphasize = hot == 2 && !separateLength;
-    const bool motion = src == 1 || src == 2;
-    const bool active = motion && p.follow[src == 2] == Follow;
-    const int amount =
-        active ? repeatControl(pct(p.deja + (p.mod == Repeat ? song().eg.modulation(p) : 0)))
-        : motion || src == 3 ? 50
-                             : 0;
+    const int amount = ringAmount(p, src);
     const int arc = amount >= 50 ? 64 : 8 + amount * 56 / 50;
     const bool live = wasPlaying && currentSize == n && lastLane == src && pointerIndex >= 0;
     const unsigned edge = OP1F_COLOUR(158, 66, 35), jumpCol = OP1F_COLOUR(151, 157, 163);

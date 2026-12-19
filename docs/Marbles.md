@@ -2,7 +2,7 @@
 
 [Quick start](../manual.md) · [Full manual](Guide.md) · [PDF](../Dice.pdf)
 
-Find a Marbles control in the table, then follow the page link for its shortcuts. For example, **C · Jitter** is on **T1 · Rhythm**. Turn **grey** to loosen the timing.
+Follow a page link for its shortcuts. For example, **C · Jitter** is on **T1 · Rhythm**. Turn **grey** to loosen the timing.
 
 | Page | Blue | Ochre | Grey | Orange |
 |---|---|---|---|---|
@@ -127,6 +127,8 @@ On **T3**, Spread and Bias shape the X values. **Steps** smooths them to the lef
 [Play a Marbles drum patch](Guide.md#a-marbles-drum-patch) · [Set up a kit from scratch](Guide.md#play-a-drum-kit)
 
 ### Y · Motion
+
+On Marbles, hold **N** while turning Spread, Bias, Steps or Rate to adjust Y. Dice puts those controls on **T4**. **T3** keeps control of X.
 
 ![T4 gives Y its own Spread, Bias, Steps and rate](screens/dice-default-motion.png)
 
