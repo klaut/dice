@@ -5,12 +5,13 @@
       "date": "2026-12-19",
       "items": [
         "Dice has a new look. It's been redesigned so it fits the overall OP-1 Field feel better.",
-        "If you prefer the old layout, you can switch back to Classic in SYS > PACKS > dice > Display.",
-        "Dice uses less CPU while three synths play. The current sound can be on any part.",
-        "If the Field is close to its limit, Dice can skip a new note on an extra slot. The other parts stay in time.",
-        "The bottom row shows the active page. An orange arrow marks a Shift page.",
-        "On T2, the Deja Vu and Length bars dim when both loop switches are off.",
-        "In Drum Routing, click grey and tap a key for any part. For Alt pad, tap two keys in order."
+        "T1 shows the rhythm of each part. On T2, a moving dot marks the current step. The Deja Vu and Length bars dim when both loop switches are off.",
+        "The active page is underlined. An orange arrow marks a Shift page.",
+        "Dice uses less CPU when playing three synths. The current sound can play Main, Pulse or Answer.",
+        "In Drum Routing, click grey and tap a key to assign any pad. For Alt pad, tap the two keys in order.",
+        "Turning grey while assigning a drum pad no longer changes the pad or cancels an Alt pad assignment.",
+        "When the Field is busy, Dice protects the current synth on any part and can skip a new note on another slot to keep time.",
+        "If you prefer the old layout, you can switch back to Classic in SYS > PACKS > dice > Display."
       ]
     },
     {
