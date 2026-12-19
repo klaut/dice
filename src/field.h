@@ -59,5 +59,8 @@ extern "C" void draw(const Op1fFrame *f) {
     if (f->page != &CARD || !(shown & OP1F_SHOWN_UP)) dice::away();
     if (f->page != &CARD || !f->canvas || !(shown & OP1F_SHOWN_UP))
         return;
+    dice::visual = op1f_option(&CARD, 0) == 1;
+    if (dice::visual && !(shown & (OP1F_SHOWN_COVERED | OP1F_SHOWN_OFF)))
+        dice::updateVisual();
     dice::paintPage(f);
 }

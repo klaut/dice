@@ -12,7 +12,8 @@ build.recipe('dice', host)
 src = (host / 'dice.cpp').read_text()
 (host / 'dice.inc').write_text(src.split('\n', 1)[1])
 PY
-clang++ -std=c++17 -O1 -g -Isrc -I"${OPEN_FIELD:-vendor/open-field}/module" \
+# Open Field's line rasterizer shifts signed slopes, defined in C++20.
+clang++ -std=c++20 -O1 -g -Isrc -I"${OPEN_FIELD:-vendor/open-field}/module" \
  -fsanitize=address,undefined -fno-sanitize-recover=all tests/dice.cpp -o build/dice-test
 build/dice-test
 build/dice-test --trio-cold

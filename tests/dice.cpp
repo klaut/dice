@@ -22,6 +22,8 @@ enum {
     OP1F_NOTE_NO_MIDI = 1
 };
 struct Op1fCard {};
+static int displayOption;
+static int op1f_option(const Op1fCard *, unsigned i) { assert(i == 0); return displayOption; }
 struct Op1fInput {
     unsigned bytes, what, key;
     int turn;

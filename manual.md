@@ -10,13 +10,15 @@ Dice is a three-part sequencer based on Mutable Instruments’ Marbles. Choose *
 
 Dice opens on **Loop**. To keep playing, hold a key and click `grey`. Release the key when **HOLD** appears. Click grey again with all keys up to stop.
 
-![Loop in Synth with both loops off](pictures/play-start.png)
+**Classic** is the default. For **Visual**, open **SYS → PACKS**, select **dice** and click **ochre**. Turn **orange** to change **Display** to **Visual**. Both views use the same controls.
 
-**T1** shows the rhythm. Turn `blue` for Rate. More blue marks mean a faster pulse. Turn `grey` to shift the pulses away from the beat. Turn `orange` to change the rhythm.
+![Visual display in Synth with both loops off](pictures/play-start.png)
 
-**T2** shows the loop. Each dot is one step. The number in the ring is the length. The white dot follows the rhythm when it repeats.
+In **Visual**, **T1** shows the rhythm. Turn `blue` for Rate. More blue marks mean a faster pulse. Turn `grey` to shift the pulses away from the beat. Turn `orange` to change the rhythm.
 
-On both pages, a knob’s value briefly replaces its name as you turn it.
+**T2** shows the loop. Each dot is one step. The white dot follows the rhythm, or X when only X repeats. Grey lines show jumps between steps.
+
+**T3** shows pitches in Synth and hit strength in Drum. **T4** shows Y moving along the line. Hold **Shift** to see the shortcuts.
 
 ## Watch the three parts
 
@@ -73,7 +75,7 @@ On **Loop**, click `ochre` to set Déjà Vu to **50**. Turn `grey` to **8** for 
 
 ![An eight-step drum loop](pictures/play-repeat.png)
 
-The arrows show which side follows Déjà Vu. Crossed arrows mean **Off**. A padlock keeps that side repeating even as you turn `ochre`.
+In **Visual**, the arrows show which side follows Déjà Vu. Crossed arrows mean **Off**. A padlock keeps that side repeating even as you turn `ochre`.
 
 Turn `ochre` left from **50** to let in new choices. Turn right to shuffle the steps you already have. Click `ochre` to repeat them in order. The heading tells you what changes. With **Seven** and Jitter at zero, the beat stays the same while you vary the notes.
 

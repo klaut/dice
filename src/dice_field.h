@@ -9,6 +9,10 @@ extern "C" int __divsi3(int a, int b) {
                                      b < 0 ? 0u - unsigned(b) : unsigned(b));
     return int((a ^ b) < 0 ? 0u - u : u);
 }
+extern "C" unsigned __udivsi3(unsigned a, unsigned b) { return dice::quotient(a, b); }
+extern "C" int __modsi3(int a, int b) {
+    return int(unsigned(a) - unsigned(__divsi3(a, b)) * unsigned(b));
+}
 #endif
 namespace dice {
 enum Page {
@@ -101,7 +105,7 @@ static bool savedPattern() {
 }
 static bool latch, confirm, editPreview, assignPad, booted, joined;
 static volatile bool wasPlaying;
-// Live Drum time belongs to the player, never to a saved Song. Only tick
+// Shared by Drum recall and the loop display. Never saved. Only tick
 // advances it. One count per t2, including steps with muted parts.
 static volatile unsigned drumPulses;
 enum OutputAction : unsigned { CheckRoutes = 1, StopOutput = 2, RefreshPitch = 4 };
@@ -425,7 +429,7 @@ static void rotate(int knobIndex, int d, bool shift) {
         }
         return;
     }
-    if (pageId <= LoopPage)
+    if (pageId <= MotionPage)
         touchKnob(knobIndex, modeHeld);
     if (modeHeld && (knobIndex == 1 || knobIndex == 2)) {
         int &v = knobIndex == 1 ? p.width : p.variation;
@@ -1750,13 +1754,14 @@ extern "C" void tick(const Op1fTick *b) {
     idleTicks = 0;
     if (reset)
         restartGroups = 3;
-    if (starting || ((restartGroups | newGroups) & 1))
+    if (starting || ((restartGroups | newGroups) & 1)) {
         trace.reset();
+        drumPulses = 0;
+    }
     if (restartGroups || newGroups) {
         if (reset || (newGroups & 2))
             primeKeys = true;
         if ((restartGroups | newGroups) & 1) {
-            drumPulses = 0;
             if (wasPlaying)
                 silence();
         }
@@ -1784,7 +1789,7 @@ extern "C" void tick(const Op1fTick *b) {
     }
     eg.process<false>(p, tuning, transport, b->tempo, heldVelocity, (played - 60) * 100, e,
                       &keyPool);
-    if (e.master && p.drums())
+    if (e.master)
         ++drumPulses;
     unsigned hits = 0;
     // Skip the voice pass on rests only after advancing all X/Y curves.

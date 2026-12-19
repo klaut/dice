@@ -446,6 +446,8 @@ static void viewTests() {
         }
         run_event(kit,0); quiet();
     }
+    assert(!visual && !displayOption);
+    displayOption = 1;
     // Walk the real note clock through each new view on both instruments.
     // Every held frame is checked against a fresh paint by frame() above.
     for (int kit : {0, 1}) {
@@ -463,6 +465,24 @@ static void viewTests() {
                 frame();
             }
         };
+        const Patch initial = settings;
+        // Change the pack option on both retained canvases without a page turn.
+        for (int page = 0; page < 8; ++page) {
+            screen(page);
+            for (int style : {0, 1, 0, 1}) {
+                displayOption = style;
+                frame(); frame(); frame(true); frame(); frame();
+                assert(visual == bool(style));
+            }
+            for (int knob = 0; knob < 4; ++knob) {
+                for (int amount : {-1, 1}) {
+                    rawTurn(knob, amount);
+                    frame(); frame(); frame();
+                }
+            }
+        }
+        settings = initial;
+        expectKit = kit;
         // The eight-beat ruler stays visible before the first note and
         // throughout a turn. Check the slowest division and both triplets.
         screen(RhythmPage);
@@ -472,8 +492,11 @@ static void viewTests() {
             ++viewGeneration;
             frame();
             int marks = 0;
-            for (int x = 0; x < 480; ++x) marks += canvas[x*256 + 35] == blue;
-            assert(marks == 4 * ((768 + ticksPerPulse[i] - 1) / ticksPerPulse[i]));
+            for (int x = 0; x < 120; ++x) {
+                int at = (479 - x) * 256 + 35;
+                if (canvas[at] == blue && (x == 0 || canvas[at+256] != blue)) ++marks;
+            }
+            assert(marks == (768 + ticksPerPulse[i] - 1) / ticksPerPulse[i]);
         }
         Patch example = settings;
         example.model = 30; // Seven keeps its beat.
@@ -493,6 +516,54 @@ static void viewTests() {
         assert(!std::strcmp(loopCaption(example,true),"Vary rhythm"));
         example.follow[1] = Follow;
         assert(!std::strcmp(loopCaption(example,true),"Vary both"));
+        // Start the actual clock and verify the t and X pointers during
+        // shuffle, exact repeat and a change of clock source.
+        settings = initial;
+        settings.length = 8;
+        settings.model = settings.jitter = 0;
+        settings.rate = 8;
+        settings.range = 2;
+        latch = true;
+        for (int side : {0, 1}) {
+            settings.follow[side] = Follow;
+            settings.follow[1-side] = Fresh;
+            settings.xClock = side ? 2 : 0;
+            for (int amt : {50, 90, 100}) {
+                settings.deja = amt;
+                screen(LoopPage);
+                unsigned start = pointerCount;
+                for (int i = 0; i < 110; ++i) {
+                    advanceView(1);
+                    const Engine &e = song().eg;
+                    if (i > 30) {
+                        assert(currentSize == 8 && lastLane == side + 1);
+                        assert(pointerIndex == (side ? e.x[0].index : e.t.index));
+                    }
+                }
+                assert(pointerCount - start > 3);
+            }
+        }
+        if (kit) {
+            settings.follow[1] = Fresh;
+            settings.model = tModes;
+            screen(LoopPage);
+            for (int i = 0; i < 100; ++i) {
+                advanceView(1);
+                if (i > 30) {
+                    assert(lastLane == 3);
+                    assert(pointerIndex == (song().eg.rhythm.drumStep + currentSize - 1) % currentSize);
+                }
+            }
+        }
+        for (int pg = 0; pg < 8; ++pg) {
+            screen(pg);
+            advanceView(45);
+        }
+        screen(MotionPage);
+        for (int value : {-6000, -5999, 0, 6000, 6000, -6000, -5999, 300, 500, 6000}) {
+            song().eg.volt[3].value = value;
+            frame();
+        }
         // Every value overlay times out while the clock keeps moving.
         for (int view : {RhythmPage, LoopPage}) {
             screen(view);
@@ -528,6 +599,7 @@ static void viewTests() {
             advanceView(3);
         }
         run_event(kit, 0);
+        expectKit = false;
         quiet();
     }
     assert(unchanged > 600);

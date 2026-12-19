@@ -58,6 +58,7 @@ unused = [
     "layer_end",
     "page_stand_in",
     "page_hold",
+    "option",
     "paint_line",
     "paint_box",
     "paint_text",

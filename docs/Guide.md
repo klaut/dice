@@ -19,6 +19,8 @@ Choose a starting point for the instrument you’re playing.
 - [Drum · Play a beat](#drum--1-pick-a-kit) Assign a kick, a hat and a snare on **one kit**.
 - [Synth · Play a tune](#synth--1-pick-a-sound) Start with **one synth** and add parts when you’re ready.
 
+**Classic** is the default. For **Visual**, open **SYS → PACKS**, select **dice** and click **ochre**. Turn **orange** to change **Display** to **Visual**. Both views use the same controls.
+
 **Which instrument am I playing?** Look at T3. **Melody** means Synth. **Expression** means Drum.
 
 **Watch the three parts.** Dice opens on **Loop**. Press **T2** to see the **Roll**. Each row shows what one part plays. Press **T2** again for the four Loop knobs. From any other page, press **T2** for Loop first.
@@ -369,7 +371,7 @@ Now change only **Answer** to **Accent**. Think of it as patching X3 to the snar
 
 **Playing a kit?** Use the [Drum buttons](#drum-buttons). **Playing a synth?** Use the [Synth buttons](#synth-buttons). Press **T2** if you’re unsure. **KIT** and **X Hits** mean Drum. **X Melody** means Synth.
 
-The four buttons under the display change jobs when Dice is on screen. Hold **Shift**, tap the button you want, then release Shift. Tap the same button without Shift to return. On **Rhythm** and **Loop**, look for **T1** or **T2** at the top left. Turn a knob to see its value briefly. On pages with tabs, the underline marks the current page. A down arrow shows what a knob click does. When you turn a knob, the highlighted choice takes effect straight away.
+The four buttons under the display change jobs when Dice is on screen. Hold **Shift**, tap the button you want, then release Shift. Tap the same button without Shift to return. In **Visual**, the top left shows **T1** to **T4** on the main pages. Turn a knob to see its value. Press **T3** for a history of pitches or hits. On **T4**, the white dot follows Y. On pages with tabs, the underline marks the current page. A down arrow shows what a knob click does. When you turn a knob, the highlighted choice takes effect straight away.
 
 ### Drum buttons
 
@@ -451,13 +453,13 @@ With **Random** selected, click **ochre** on Input until the top line reads **Or
 
 **Drum at startup** · Orange reads **Beat** while a preset beat is active.
 
-![The three parts of Backbeat](../pictures/play-beat.png)
+![Visual display with the three parts of Backbeat](../pictures/play-beat.png)
 
 Read Backbeat from left to right. Each column is one step. The blue row shows Main, the grey row shows Pulse and the ochre row shows Answer. A lit block marks a hit.
 
 **Synth at startup** · Orange reads **Mode** when you’re using one of the six Marbles rhythms.
 
-![Coin toss in Synth](../pictures/play-coin.png)
+![Visual display with Coin toss in Synth](../pictures/play-coin.png)
 
 Turn **blue** for Rate. At **×1**, the top line covers eight beats of the Field clock. At **1/4** you get eight blue marks. At **1/8** you get sixteen. In Free mode the line covers four seconds. Range scales the speed separately.
 
@@ -568,7 +570,7 @@ These are original Dice rhythms inspired by the density control on Grids. They r
 
 ![An eight-step loop in Synth](../pictures/play-loop.png)
 
-Count the dots to see the length. When the rhythm repeats, the white dot marks the current step. It can jump when Déjà Vu shuffles the loop.
+In **Visual**, the number in the ring gives the length. The white dot follows the rhythm, or X when only X repeats. Grey lines show recent jumps. With a fixed beat and X off, the ring shows the length of the beat.
 
 The left symbol follows the rhythm. The right one follows the melody or the drum hits. Crossed arrows mean **Off**, coloured arrows mean **On** and a padlock means **Locked**.
 
